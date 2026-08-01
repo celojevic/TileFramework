@@ -2,15 +2,26 @@
 
 namespace TileFramework.Core.Movement
 {
-    public interface IMovementDriver : ITickable
+    public interface IMovementDriver :
+        ITickable,
+        IMovementProgress
     {
         TileCoordinate CurrentTile { get; }
 
+        TileCoordinate FromTile { get; }
+
+        TileCoordinate ToTile { get; }
+
         bool HasArrived { get; }
 
-        void Begin(TileCoordinate start);
 
-        void MoveTo(TileCoordinate destination);
+        void Begin(
+            TileCoordinate start);
+
+
+        void MoveTo(
+            TileCoordinate destination);
+
 
         void Stop();
     }

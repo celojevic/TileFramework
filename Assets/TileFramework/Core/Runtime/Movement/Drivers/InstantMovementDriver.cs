@@ -2,35 +2,58 @@
 
 namespace TileFramework.Core.Movement
 {
-    public sealed class InstantMovementDriver : IMovementDriver
+    public sealed class InstantMovementDriver :
+        IMovementDriver
     {
         public TileCoordinate CurrentTile { get; private set; }
 
-        public bool HasArrived { get; private set; }
+        public TileCoordinate FromTile { get; private set; }
+
+        public TileCoordinate ToTile { get; private set; }
+
+
+        public float Progress { get; private set; }
+
+
+        public bool IsMoving => false;
+
+
+        public bool HasArrived => true;
+
 
 
         public void Begin(TileCoordinate start)
         {
             CurrentTile = start;
-            HasArrived = true;
+            FromTile = start;
+            ToTile = start;
+            Progress = 1f;
         }
+
 
 
         public void MoveTo(TileCoordinate destination)
         {
+            FromTile = CurrentTile;
+            ToTile = destination;
+
             CurrentTile = destination;
-            HasArrived = true;
+
+            Progress = 1f;
         }
+
 
 
         public void Stop()
         {
-            HasArrived = true;
+            Progress = 1f;
         }
+
 
 
         public void Tick(float deltaTime)
         {
+
         }
     }
 }
