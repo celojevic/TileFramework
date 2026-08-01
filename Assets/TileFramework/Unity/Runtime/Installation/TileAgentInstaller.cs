@@ -7,6 +7,8 @@ namespace TileFramework.Unity.Installation
         MonoBehaviour
     {
         [SerializeField]
+        private TileWorld _world;
+        [SerializeField]
         private TileAgentSettings _settings;
 
 
@@ -23,10 +25,10 @@ namespace TileFramework.Unity.Installation
             TileAgentFactory factory =
                 new TileAgentFactory();
 
-
             factory.Create(
                 agent,
                 presenter,
+                _world,
                 _settings);
         }
     }

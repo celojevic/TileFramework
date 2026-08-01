@@ -2,6 +2,7 @@
 using UnityEngine;
 using TileFramework.Core.Math;
 using TileFramework.Core.Movement;
+using TileFramework.Core.Pathfinding;
 
 namespace TileFramework.Unity
 {
@@ -17,6 +18,8 @@ namespace TileFramework.Unity
         public event Action MovementCancelled;
         public event Action MovementFailed;
         public event Action<TileCoordinate> TileChanged;
+        
+        private IPathService _pathService;
 
         public IMovementSimulation MovementSimulation
         {
@@ -82,7 +85,60 @@ namespace TileFramework.Unity
                 return Snapshot.Progress;
             }
         }
+        public void Initialize(
+            IMovementSimulation simulation,
+            IPathService pathService)
+        {
+            if (simulation == null)
+                throw new ArgumentNullException(nameof(simulation));
 
+            if (pathService == null)
+                throw new ArgumentNullException(nameof(pathService));
+
+
+            MovementSimulation = simulation;
+            _pathService = pathService;
+
+
+            if (simulation is IMovementListenerProvider provider)
+            {
+                provider.AddListener(this);
+            }
+        }
+        
+        public MovementResult MoveTo(
+            TileCoordinate destination)
+        {
+            EnsureInitialized();
+
+            MovementSnapshot snapshot =
+                GetSnapshot();
+
+            Path path =
+                _pathService.FindPath(
+                    snapshot.CurrentTile,
+                    destination);
+
+
+            if (path == null ||
+                !path.Success)
+            {
+                return new MovementResult
+                {
+                    Success = false,
+                    State = MovementState.Failed,
+                    Path = path
+                };
+            }
+
+
+            return Move(
+                new MovementRequest
+                {
+                    Path = path
+                });
+        }
+        
         public void Initialize(IMovementSimulation simulation)
         {
             if (simulation == null)

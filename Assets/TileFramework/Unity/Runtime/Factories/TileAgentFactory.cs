@@ -22,19 +22,19 @@ namespace TileFramework.Unity.Factories
                 new PresentationFactory();
         }
 
-
         public void Create(
             TileAgent agent,
             TilePresenter presenter,
+            TileWorld world,
             TileAgentSettings settings)
         {
             IMovementSimulation simulation =
                 _simulationFactory.Create(
                     settings.TilesPerSecond);
 
-
             agent.Initialize(
-                simulation);
+                simulation,
+                world.PathService);
 
 
             if (presenter != null)
