@@ -276,6 +276,98 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1208900762}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &1865710547
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1865710549}
+  - component: {fileID: 1865710548}
+  m_Layer: 0
+  m_Name: TileWorld
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1865710548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1865710547}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 666edbd6f391499581fbb936ff37badd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.TileWorld
+--- !u!4 &1865710549
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1865710547}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1900687388
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1900687390}
+  - component: {fileID: 1900687389}
+  m_Layer: 0
+  m_Name: TileWorld Installer
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1900687389
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900687388}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: db88ec0c3d6c4b5fba54d6abc26e71fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.TileWorldInstaller
+  world: {fileID: 1865710548}
+  width: 10
+  height: 10
+  heuristic: 0
+--- !u!4 &1900687390
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1900687388}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1929629141
 GameObject:
   m_ObjectHideFlags: 0
@@ -287,8 +379,8 @@ GameObject:
   - component: {fileID: 1929629145}
   - component: {fileID: 1929629144}
   - component: {fileID: 1929629143}
-  - component: {fileID: 1929629142}
   - component: {fileID: 1929629146}
+  - component: {fileID: 1929629142}
   m_Layer: 0
   m_Name: TileAgentObject
   m_TagString: Untagged
@@ -320,6 +412,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b92d298e5d57444bb15df2456272371d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.Installation.TileAgentInstaller
+  _world: {fileID: 0}
   _settings: {fileID: 11400000, guid: 80ddb7e3048ba59448061b3b3f9348b3, type: 2}
 --- !u!114 &1929629144
 MonoBehaviour:
@@ -460,3 +553,5 @@ SceneRoots:
   - {fileID: 2111218142}
   - {fileID: 1929629145}
   - {fileID: 197747508}
+  - {fileID: 1865710549}
+  - {fileID: 1900687390}

@@ -3,7 +3,6 @@
 using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
 using TileFramework.Core.Pathfinding;
-using TileFramework.Core.Movement;
 
 namespace TileFramework.Unity
 {
@@ -11,14 +10,20 @@ namespace TileFramework.Unity
         MonoBehaviour
     {
         [SerializeField]
+        private TileWorld world;
+
+
+        [SerializeField]
         private int width = 10;
+
 
         [SerializeField]
         private int height = 10;
 
 
         [SerializeField]
-        private TileWorld world;
+        private HeuristicType heuristic =
+            HeuristicType.Manhattan;
 
 
         private void Awake()
@@ -30,14 +35,25 @@ namespace TileFramework.Unity
                         height));
 
 
-            IMovementRule<GridNode> movementRule =
+            DefaultMovementRule<GridNode> movementRule =
                 new DefaultMovementRule<GridNode>();
+
+
+            AStarPathfinder<GridNode> pathfinder =
+                new AStarPathfinder<GridNode>();
+
+
+            AStarPathService<GridNode> pathService =
+                new AStarPathService<GridNode>(
+                    grid,
+                    pathfinder,
+                    heuristic,
+                    movementRule);
 
 
             world.Initialize(
                 grid,
-                movementRule,
-                HeuristicType.Manhattan);
+                pathService);
         }
     }
 }
