@@ -6,11 +6,11 @@ namespace TileFramework.Core.Movement
     {
         TileCoordinate CurrentTile { get; }
 
-        void Begin(
-            TileCoordinate start);
+        bool HasArrived { get; }
 
-        void MoveTo(
-            TileCoordinate destination);
+        void Begin(TileCoordinate start);
+
+        void MoveTo(TileCoordinate destination);
 
         void Stop();
     }

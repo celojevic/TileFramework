@@ -1,10 +1,10 @@
-﻿using TileFramework.Core.Math;
+﻿using TileFramework.Core.Pathfinding;
 
 namespace TileFramework.Core.Movement
 {
     public sealed class MovementRequest
     {
-        public TileCoordinate Destination { get; set; }
+        public Path Path { get; set; }
 
         public MovementSettings Settings { get; set; }
 

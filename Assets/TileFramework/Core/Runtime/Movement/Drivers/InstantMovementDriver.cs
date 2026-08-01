@@ -6,25 +6,31 @@ namespace TileFramework.Core.Movement
     {
         public TileCoordinate CurrentTile { get; private set; }
 
+        public bool HasArrived { get; private set; }
+
+
         public void Begin(TileCoordinate start)
         {
             CurrentTile = start;
+            HasArrived = true;
         }
+
 
         public void MoveTo(TileCoordinate destination)
         {
             CurrentTile = destination;
+            HasArrived = true;
         }
+
 
         public void Stop()
         {
-            // Nothing to stop.
-            // Movement completes instantly.
+            HasArrived = true;
         }
+
 
         public void Tick(float deltaTime)
         {
-            // Instant movement has no simulation step.
         }
     }
 }

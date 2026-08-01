@@ -1,0 +1,150 @@
+﻿using NUnit.Framework;
+using System.Collections.Generic;
+using TileFramework.Core.Math;
+using TileFramework.Core.Movement;
+using TileFramework.Core.Pathfinding;
+
+namespace TileFramework.Tests.Movement
+{
+    public class TileMovementControllerTests
+    {
+        private Path CreatePath()
+        {
+            return new Path(
+                new List<TileCoordinate>
+                {
+                    new TileCoordinate(0,0),
+                    new TileCoordinate(1,0),
+                    new TileCoordinate(2,0)
+                },
+                true,
+                2);
+        }
+
+
+        [Test]
+        public void Move_CompletesInstantPath()
+        {
+            InstantMovementDriver driver =
+                new InstantMovementDriver();
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = CreatePath()
+                });
+
+
+            controller.Tick(1f);
+
+
+            Assert.AreEqual(
+                MovementState.Completed,
+                controller.State);
+
+
+            Assert.AreEqual(
+                new TileCoordinate(2,0),
+                driver.CurrentTile);
+        }
+
+
+        [Test]
+        public void Cancel_SetsCancelledState()
+        {
+            InstantMovementDriver driver =
+                new InstantMovementDriver();
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+
+            controller.Cancel();
+
+
+            Assert.AreEqual(
+                MovementState.Cancelled,
+                controller.State);
+        }
+        
+        [Test]
+        public void Move_EndsAtFinalTile()
+        {
+            InstantMovementDriver driver =
+                new InstantMovementDriver();
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+
+            Path path = new Path(
+                new List<TileCoordinate>
+                {
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 0),
+                    new TileCoordinate(2, 0),
+                    new TileCoordinate(3, 0)
+                },
+                true,
+                3);
+
+
+            MovementResult result =
+                controller.Move(
+                    new MovementRequest
+                    {
+                        Path = path
+                    });
+
+
+            Assert.IsTrue(result.Success);
+
+            Assert.AreEqual(
+                MovementState.Completed,
+                controller.State);
+
+
+            Assert.AreEqual(
+                new TileCoordinate(3, 0),
+                driver.CurrentTile);
+        }
+        
+        [Test]
+        public void Move_SendsCompletionEvent()
+        {
+            InstantMovementDriver driver =
+                new InstantMovementDriver();
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+
+            TestMovementListener listener =
+                new TestMovementListener();
+
+
+            controller.AddListener(listener);
+
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = CreatePath()
+                });
+
+
+            Assert.Contains(
+                MovementEvent.Started,
+                listener.Events);
+
+
+            Assert.Contains(
+                MovementEvent.Completed,
+                listener.Events);
+        }
+    }
+}
