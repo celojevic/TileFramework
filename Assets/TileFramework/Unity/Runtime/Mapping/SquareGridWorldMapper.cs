@@ -51,22 +51,27 @@ namespace TileFramework.Unity.Mapping
             return Settings.Origin +
                    new Vector3(x, 0f, z);
         }
-
+        
         public TileCoordinate WorldToTile(
             Vector3 position)
         {
             Vector3 local =
                 position - Settings.Origin;
 
+
             int x =
                 Mathf.FloorToInt(
                     local.x / Settings.TileSize.x);
+
 
             int y =
                 Mathf.FloorToInt(
                     local.z / Settings.TileSize.y);
 
-            return new TileCoordinate(x, y);
+
+            return new TileCoordinate(
+                x,
+                y);
         }
     }
 }
