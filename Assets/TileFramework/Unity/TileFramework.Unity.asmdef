@@ -1,0 +1,16 @@
+{
+    "name": "TileFramework.Unity",
+    "rootNamespace": "TileFramework.Unity",
+    "references": [
+        "GUID:56488ce0daca31440b68ddb8ff475677"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

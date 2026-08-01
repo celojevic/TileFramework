@@ -2,15 +2,10 @@
 {
     public interface IMovementController :
         ITickable,
-        IMovementSnapshotProvider
+        IMovementSnapshotProvider,
+        IMovementListenerProvider
     {
         MovementState State { get; }
-
-        void AddListener(
-            IMovementListener listener);
-
-        void RemoveListener(
-            IMovementListener listener);
 
         MovementResult Move(
             MovementRequest request);

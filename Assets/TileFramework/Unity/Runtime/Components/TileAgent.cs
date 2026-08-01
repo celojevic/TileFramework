@@ -1,0 +1,177 @@
+﻿using System;
+using UnityEngine;
+using TileFramework.Core.Math;
+using TileFramework.Core.Movement;
+
+namespace TileFramework.Unity
+{
+    /// <summary>
+    /// Unity-facing facade for the movement framework.
+    /// </summary>
+    public sealed class TileAgent :
+        MonoBehaviour,
+        IMovementListener
+    {
+        public event Action MovementStarted;
+        public event Action MovementCompleted;
+        public event Action MovementCancelled;
+        public event Action MovementFailed;
+        public event Action<TileCoordinate> TileChanged;
+
+        public IMovementSimulation MovementSimulation
+        {
+            get;
+            private set;
+        }
+
+        public MovementState State
+        {
+            get
+            {
+                return MovementSimulation != null
+                    ? MovementSimulation.State
+                    : MovementState.Idle;
+            }
+        }
+
+        public bool IsMoving
+        {
+            get
+            {
+                return State == MovementState.Moving;
+            }
+        }
+
+        public MovementSnapshot Snapshot
+        {
+            get
+            {
+                EnsureInitialized();
+                return MovementSimulation.GetSnapshot();
+            }
+        }
+
+        public TileCoordinate CurrentTile
+        {
+            get
+            {
+                return Snapshot.CurrentTile;
+            }
+        }
+
+        public TileCoordinate FromTile
+        {
+            get
+            {
+                return Snapshot.FromTile;
+            }
+        }
+
+        public TileCoordinate ToTile
+        {
+            get
+            {
+                return Snapshot.ToTile;
+            }
+        }
+
+        public float Progress
+        {
+            get
+            {
+                return Snapshot.Progress;
+            }
+        }
+
+        public void Initialize(IMovementSimulation simulation)
+        {
+            if (simulation == null)
+                throw new ArgumentNullException(nameof(simulation));
+
+            if (MovementSimulation != null)
+                throw new InvalidOperationException(
+                    "TileAgent has already been initialized.");
+
+            MovementSimulation = simulation;
+
+            // Subscribe to the Core event stream.
+            if (simulation is IMovementListenerProvider provider)
+            {
+                provider.AddListener(this);
+            }
+        }
+
+        public void Tick(float deltaTime)
+        {
+            EnsureInitialized();
+
+            MovementSimulation.Tick(deltaTime);
+        }
+
+        public MovementResult Move(MovementRequest request)
+        {
+            EnsureInitialized();
+
+            return MovementSimulation.Move(request);
+        }
+
+        public void Cancel()
+        {
+            EnsureInitialized();
+
+            MovementSimulation.Cancel();
+        }
+
+        public MovementSnapshot GetSnapshot()
+        {
+            EnsureInitialized();
+
+            return MovementSimulation.GetSnapshot();
+        }
+
+        public void OnMovementEvent(
+            MovementEvent movementEvent,
+            TileCoordinate tile)
+        {
+            switch (movementEvent)
+            {
+                case MovementEvent.Started:
+                    MovementStarted?.Invoke();
+                    break;
+
+                case MovementEvent.TileChanged:
+                    TileChanged?.Invoke(tile);
+                    break;
+
+                case MovementEvent.Completed:
+                    MovementCompleted?.Invoke();
+                    break;
+
+                case MovementEvent.Cancelled:
+                    MovementCancelled?.Invoke();
+                    break;
+
+                case MovementEvent.Failed:
+                    MovementFailed?.Invoke();
+                    break;
+            }
+        }
+
+        private void EnsureInitialized()
+        {
+            if (MovementSimulation == null)
+            {
+                throw new InvalidOperationException(
+                    "TileAgent has not been initialized.");
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (MovementSimulation is IMovementListenerProvider provider)
+            {
+                provider.RemoveListener(this);
+            }
+        }
+    }
+}
