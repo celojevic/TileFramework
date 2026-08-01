@@ -1,27 +1,28 @@
-﻿using TileFramework.Core.Movement;
-using UnityEngine;
+﻿using UnityEngine;
+using TileFramework.Core.Movement;
 
 namespace TileFramework.Unity.Presentation
 {
     public sealed class TransformMovementPresenter :
         IMovementPresenter
     {
-        private readonly Transform _transform;
-
+        private readonly Transform _target;
         private readonly IMovementInterpolator _interpolator;
 
+
         public TransformMovementPresenter(
-            Transform transform,
+            Transform target,
             IMovementInterpolator interpolator)
         {
-            _transform = transform;
-            _interpolator = interpolator;
+            this._target = target;
+            this._interpolator = interpolator;
         }
+
 
         public void Present(
             MovementSnapshot snapshot)
         {
-            _transform.position =
+            _target.position =
                 _interpolator.Evaluate(snapshot);
         }
     }

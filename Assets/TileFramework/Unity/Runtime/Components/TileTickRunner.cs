@@ -3,18 +3,23 @@
 namespace TileFramework.Unity
 {
     [RequireComponent(typeof(TileAgent))]
-    public sealed class TileTickRunner : MonoBehaviour
+    public sealed class TileTickRunner :
+        MonoBehaviour
     {
         private TileAgent _agent;
 
+
         private void Awake()
         {
-            _agent = GetComponent<TileAgent>();
+            _agent =
+                GetComponent<TileAgent>();
         }
+
 
         private void Update()
         {
-            _agent.Tick(Time.deltaTime);
+            _agent.Tick(
+                Time.deltaTime);
         }
     }
 }
