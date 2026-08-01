@@ -1,7 +1,5 @@
 ﻿using UnityEngine;
-using TileFramework.Core.Movement;
-using TileFramework.Unity.Mapping;
-using TileFramework.Unity.Presentation;
+using TileFramework.Unity.Factories;
 
 namespace TileFramework.Unity.Installation
 {
@@ -12,87 +10,24 @@ namespace TileFramework.Unity.Installation
         private TileAgentSettings settings;
 
 
-        [SerializeField]
-        private TileAgent agent;
-
-
         private void Awake()
         {
-            if (settings == null)
-            {
-                Debug.LogError(
-                    "Missing TileAgentSettings.",
-                    this);
-
-                return;
-            }
+            TileAgent agent =
+                GetComponent<TileAgent>();
 
 
-            if (agent == null)
-            {
-                agent =
-                    GetComponent<TileAgent>();
-            }
-
-
-            Initialize();
-        }
-
-        private void Initialize()
-        {
-            IGridWorldMapper mapper =
-                new SquareGridWorldMapper(
-                    new GridMapperSettings
-                    {
-                        Origin = settings.GridOrigin,
-                        TileSize =
-                            new Vector2(
-                                settings.TileWidth,
-                                settings.TileHeight),
-                        CenterTiles =
-                            settings.CenterTiles
-                    });
-
-
-            IMovementDriver driver =
-                new TileInterpolationDriver(
-                    settings.TilesPerSecond);
-
-
-            TileMovementController controller =
-                new TileMovementController(
-                    driver);
-
-
-            IMovementSimulation simulation =
-                new DefaultMovementSimulation(
-                    controller);
-
-
-            agent.Initialize(
-                simulation);
-
-
-            TilePresenter tilePresenter =
+            TilePresenter presenter =
                 GetComponent<TilePresenter>();
 
 
-            if (tilePresenter != null)
-            {
-                IMovementInterpolator interpolator =
-                    new LinearMovementInterpolator(
-                        mapper);
+            TileAgentFactory factory =
+                new TileAgentFactory();
 
 
-                IMovementPresenter presenter =
-                    new TransformMovementPresenter(
-                        transform,
-                        interpolator);
-
-
-                tilePresenter.Initialize(
-                    presenter);
-            }
+            factory.Create(
+                agent,
+                presenter,
+                settings);
         }
     }
 }
