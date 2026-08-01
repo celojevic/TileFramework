@@ -1,8 +1,9 @@
 ﻿using TileFramework.Core.Math;
 
-namespace TileFramework.Core.Movement
+namespace TileFramework.Core.Commands
 {
-    public sealed class MoveToCommand
+    public sealed class MoveCommand :
+        IAgentCommand
     {
         public TileCoordinate Destination
         {
@@ -10,7 +11,7 @@ namespace TileFramework.Core.Movement
         }
 
 
-        public MoveToCommand(
+        public MoveCommand(
             TileCoordinate destination)
         {
             Destination = destination;
