@@ -190,5 +190,16 @@ namespace TileFramework.Core.Movement
                         tile);
             }
         }
+        
+        public MovementSnapshot GetSnapshot()
+        {
+            return new MovementSnapshot(
+                _driver.CurrentTile,
+                _driver.FromTile,
+                _driver.ToTile,
+                _driver.Progress,
+                State);
+        }
+        
     }
 }

@@ -1,6 +1,8 @@
 ﻿namespace TileFramework.Core.Movement
 {
-    public interface IMovementController : ITickable
+    public interface IMovementController :
+        ITickable,
+        IMovementSnapshotProvider
     {
         MovementState State { get; }
 
