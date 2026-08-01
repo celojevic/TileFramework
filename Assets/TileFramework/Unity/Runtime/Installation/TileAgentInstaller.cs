@@ -7,7 +7,7 @@ namespace TileFramework.Unity.Installation
         MonoBehaviour
     {
         [SerializeField]
-        private TileAgentSettings settings;
+        private TileAgentSettings _settings;
 
 
         private void Awake()
@@ -27,7 +27,7 @@ namespace TileFramework.Unity.Installation
             factory.Create(
                 agent,
                 presenter,
-                settings);
+                _settings);
         }
     }
 }

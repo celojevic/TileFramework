@@ -8,17 +8,17 @@ namespace TileFramework.Unity.Factories
 {
     public sealed class TileAgentFactory
     {
-        private readonly MovementSimulationFactory simulationFactory;
-        private readonly PresentationFactory presentationFactory;
+        private readonly MovementSimulationFactory _simulationFactory;
+        private readonly PresentationFactory _presentationFactory;
 
 
         public TileAgentFactory()
         {
-            simulationFactory =
+            _simulationFactory =
                 new MovementSimulationFactory();
 
 
-            presentationFactory =
+            _presentationFactory =
                 new PresentationFactory();
         }
 
@@ -29,7 +29,7 @@ namespace TileFramework.Unity.Factories
             TileAgentSettings settings)
         {
             IMovementSimulation simulation =
-                simulationFactory.Create(
+                _simulationFactory.Create(
                     settings.TilesPerSecond);
 
 
@@ -57,7 +57,7 @@ namespace TileFramework.Unity.Factories
 
 
                 IMovementPresenter movementPresenter =
-                    presentationFactory.Create(
+                    _presentationFactory.Create(
                         agent.transform,
                         mapper);
 

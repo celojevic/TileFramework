@@ -320,8 +320,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b92d298e5d57444bb15df2456272371d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.Installation.TileAgentInstaller
-  settings: {fileID: 11400000, guid: 80ddb7e3048ba59448061b3b3f9348b3, type: 2}
-  agent: {fileID: 1929629144}
+  _settings: {fileID: 11400000, guid: 80ddb7e3048ba59448061b3b3f9348b3, type: 2}
 --- !u!114 &1929629144
 MonoBehaviour:
   m_ObjectHideFlags: 0
