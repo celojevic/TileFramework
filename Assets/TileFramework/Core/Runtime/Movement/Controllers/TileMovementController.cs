@@ -7,9 +7,11 @@ namespace TileFramework.Core.Movement
     public sealed class TileMovementController :
         IMovementController
     {
-        private readonly List<IMovementListener> _listeners = new();
-        
         private readonly IMovementDriver _driver;
+
+        private readonly List<IMovementListener> _listeners =
+            new List<IMovementListener>();
+
 
         private Path _path;
 
@@ -26,6 +28,8 @@ namespace TileFramework.Core.Movement
             State = MovementState.Idle;
         }
 
+
+
         public void AddListener(
             IMovementListener listener)
         {
@@ -36,6 +40,7 @@ namespace TileFramework.Core.Movement
         }
 
 
+
         public void RemoveListener(
             IMovementListener listener)
         {
@@ -43,24 +48,20 @@ namespace TileFramework.Core.Movement
         }
 
 
-        private void Notify(
-            MovementEvent movementEvent,
-            TileCoordinate tile)
-        {
-            foreach (var listener in _listeners)
-            {
-                listener.OnMovementEvent(
-                    movementEvent,
-                    tile);
-            }
-        }
-        
-        public MovementResult Move(MovementRequest request)
+
+        public MovementResult Move(
+            MovementRequest request)
         {
             if (request.Path == null ||
-                !request.Path.Success)
+                !request.Path.Success ||
+                request.Path.Nodes.Count == 0)
             {
                 State = MovementState.Failed;
+
+                Notify(
+                    MovementEvent.Failed,
+                    _driver.CurrentTile);
+
 
                 return new MovementResult
                 {
@@ -80,17 +81,15 @@ namespace TileFramework.Core.Movement
 
 
             State = MovementState.Moving;
-            Notify(MovementEvent.Started, _path.Nodes[0]);
+
+
+            Notify(
+                MovementEvent.Started,
+                _path.Nodes[0]);
 
             MoveNext();
 
-
-            while (_driver.HasArrived &&
-                   State == MovementState.Moving)
-            {
-                MoveNext();
-            }
-
+            ConsumeArrivals();
 
             return new MovementResult
             {
@@ -108,14 +107,17 @@ namespace TileFramework.Core.Movement
             if (State != MovementState.Moving)
                 return;
 
-
-            while (_driver.HasArrived &&
-                   State == MovementState.Moving)
+            ConsumeArrivals();
+        }
+        
+        private void ConsumeArrivals()
+        {
+            while (State == MovementState.Moving &&
+                   _driver.HasArrived)
             {
                 MoveNext();
             }
         }
-
 
 
         private void MoveNext()
@@ -125,25 +127,33 @@ namespace TileFramework.Core.Movement
 
             if (_pathIndex >= _path.Nodes.Count)
             {
-                State = MovementState.Completed;
-
-                Notify(
-                    MovementEvent.Completed,
-                    _driver.CurrentTile);
-
+                Complete();
                 return;
             }
 
-            TileCoordinate nextTile =
+
+            TileCoordinate next =
                 _path.Nodes[_pathIndex];
 
 
-            _driver.MoveTo(nextTile);
+            _driver.MoveTo(next);
 
 
             Notify(
                 MovementEvent.TileChanged,
-                nextTile);
+                next);
+        }
+
+
+
+        private void Complete()
+        {
+            State = MovementState.Completed;
+
+
+            Notify(
+                MovementEvent.Completed,
+                _driver.CurrentTile);
         }
 
 
@@ -154,12 +164,31 @@ namespace TileFramework.Core.Movement
 
             _pathIndex = 0;
 
+
             _driver.Stop();
 
+
             State = MovementState.Cancelled;
+
+
             Notify(
                 MovementEvent.Cancelled,
                 _driver.CurrentTile);
+        }
+
+
+
+        private void Notify(
+            MovementEvent movementEvent,
+            TileCoordinate tile)
+        {
+            for (int i = 0; i < _listeners.Count; i++)
+            {
+                _listeners[i]
+                    .OnMovementEvent(
+                        movementEvent,
+                        tile);
+            }
         }
     }
 }

@@ -146,5 +146,66 @@ namespace TileFramework.Tests.Movement
                 MovementEvent.Completed,
                 listener.Events);
         }
+        
+        [Test]
+        public void InterpolatedDriver_CompletesOverTicks()
+        {
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(2f);
+
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+
+            Path path = new Path(
+                new List<TileCoordinate>
+                {
+                    new TileCoordinate(0,0),
+                    new TileCoordinate(1,0)
+                },
+                true,
+                1);
+
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = path
+                });
+
+
+            Assert.AreEqual(
+                MovementState.Moving,
+                controller.State);
+
+
+            controller.Tick(0.25f);
+
+            Assert.AreEqual(
+                MovementState.Moving,
+                controller.State);
+
+
+            controller.Tick(0.1f);
+
+            Assert.AreEqual(
+                MovementState.Moving,
+                controller.State);
+
+
+            controller.Tick(0.15f);
+
+
+            Assert.AreEqual(
+                MovementState.Completed,
+                controller.State);
+
+
+            Assert.AreEqual(
+                new TileCoordinate(1,0),
+                driver.CurrentTile);
+        }
+        
     }
 }
