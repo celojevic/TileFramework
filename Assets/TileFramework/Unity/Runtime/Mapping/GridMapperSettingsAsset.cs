@@ -3,15 +3,17 @@
 namespace TileFramework.Unity.Mapping
 {
     [CreateAssetMenu(
-        menuName = "Tile Framework/Grid Mapper Settings")]
+        menuName = "TileFramework/Grid Mapper Settings")]
     public sealed class GridMapperSettingsAsset :
         ScriptableObject
     {
-        public Vector3 Origin = Vector3.zero;
+        public Vector3 Origin;
 
         public Vector2 TileSize = Vector2.one;
 
         public bool CenterTiles = true;
+
+        public GridPlane Plane = GridPlane.XZ;
 
 
         public GridMapperSettings CreateRuntime()
@@ -20,7 +22,8 @@ namespace TileFramework.Unity.Mapping
             {
                 Origin = Origin,
                 TileSize = TileSize,
-                CenterTiles = CenterTiles
+                CenterTiles = CenterTiles,
+                Plane = Plane
             };
         }
     }

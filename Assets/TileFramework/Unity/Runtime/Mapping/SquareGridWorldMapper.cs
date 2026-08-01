@@ -26,17 +26,34 @@ namespace TileFramework.Unity.Mapping
             float x =
                 coordinate.X * Settings.TileSize.x;
 
-            float z =
+            float y =
                 coordinate.Y * Settings.TileSize.y;
+
 
             if (Settings.CenterTiles)
             {
                 x += Settings.TileSize.x * 0.5f;
-                z += Settings.TileSize.y * 0.5f;
+                y += Settings.TileSize.y * 0.5f;
             }
 
-            return Settings.Origin +
-                   new Vector3(x, 0f, z);
+
+            switch (Settings.Plane)
+            {
+                case GridPlane.XY:
+                    return Settings.Origin +
+                           new Vector3(
+                               x,
+                               y,
+                               0f);
+
+
+                default:
+                    return Settings.Origin +
+                           new Vector3(
+                               x,
+                               0f,
+                               y);
+            }
         }
 
         public Vector3 GetTileCorner(
@@ -59,19 +76,33 @@ namespace TileFramework.Unity.Mapping
                 position - Settings.Origin;
 
 
-            int x =
-                Mathf.FloorToInt(
-                    local.x / Settings.TileSize.x);
+            float x;
+            float y;
 
 
-            int y =
-                Mathf.FloorToInt(
-                    local.z / Settings.TileSize.y);
+            switch (Settings.Plane)
+            {
+                case GridPlane.XY:
+                    x = local.x;
+                    y = local.y;
+                    break;
+
+
+                default:
+                    x = local.x;
+                    y = local.z;
+                    break;
+            }
 
 
             return new TileCoordinate(
-                x,
-                y);
+                Mathf.FloorToInt(
+                    x / Settings.TileSize.x),
+
+                Mathf.FloorToInt(
+                    y / Settings.TileSize.y));
         }
+        
+        
     }
 }

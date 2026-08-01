@@ -52,7 +52,10 @@ namespace TileFramework.Unity.Factories
                                     settings.TileHeight),
 
                             CenterTiles =
-                                settings.CenterTiles
+                                settings.CenterTiles,
+
+                            Plane =
+                                settings.Plane
                         });
 
 

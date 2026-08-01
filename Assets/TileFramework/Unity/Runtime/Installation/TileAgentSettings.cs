@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using TileFramework.Unity.Mapping;
+using UnityEngine;
 
 namespace TileFramework.Unity.Installation
 {
@@ -17,7 +18,7 @@ namespace TileFramework.Unity.Installation
         public float TileWidth = 1f;
 
         public float TileHeight = 1f;
-
+        public GridPlane Plane = GridPlane.XY;
 
         public Vector3 GridOrigin = Vector3.zero;
 

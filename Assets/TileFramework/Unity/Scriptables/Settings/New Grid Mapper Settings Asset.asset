@@ -15,3 +15,4 @@ MonoBehaviour:
   Origin: {x: 0, y: 0, z: 0}
   TileSize: {x: 1, y: 1}
   CenterTiles: 1
+  Plane: 1

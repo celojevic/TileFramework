@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+
 using TileFramework.Core.Math;
 using TileFramework.Unity.Mapping;
 
@@ -12,7 +13,6 @@ namespace TileFramework.Unity.Input
 
         [SerializeField]
         private TileAgent _agent;
-
 
         private IGridWorldMapper _mapper;
 
@@ -34,17 +34,11 @@ namespace TileFramework.Unity.Input
                 return;
 
 
-            Ray ray =
-                _camera.ScreenPointToRay(
-                    UnityEngine.Input.mousePosition);
+            Vector3 worldPosition;
 
 
-            RaycastHit hit;
-
-
-            if (!Physics.Raycast(
-                    ray,
-                    out hit))
+            if (!TryGetWorldPosition(
+                    out worldPosition))
             {
                 return;
             }
@@ -52,11 +46,56 @@ namespace TileFramework.Unity.Input
 
             TileCoordinate tile =
                 _mapper.WorldToTile(
-                    hit.point);
+                    worldPosition);
 
 
             _agent.MoveTo(
                 tile);
+        }
+
+
+        private bool TryGetWorldPosition(
+            out Vector3 position)
+        {
+            Ray ray =
+                _camera.ScreenPointToRay(
+                    UnityEngine.Input.mousePosition);
+
+
+            if (_mapper.Settings.Plane == GridPlane.XY)
+            {
+                RaycastHit2D hit =
+                    Physics2D.Raycast(
+                        ray.origin,
+                        ray.direction);
+
+
+                if (hit.collider == null)
+                {
+                    position = default;
+                    return false;
+                }
+
+
+                position = hit.point;
+                return true;
+            }
+
+
+            RaycastHit hit3D;
+
+
+            if (!Physics.Raycast(
+                    ray,
+                    out hit3D))
+            {
+                position = default;
+                return false;
+            }
+
+
+            position = hit3D.point;
+            return true;
         }
     }
 }

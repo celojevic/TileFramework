@@ -9,5 +9,7 @@ namespace TileFramework.Unity.Mapping
         public Vector2 TileSize { get; set; } = Vector2.one;
 
         public bool CenterTiles { get; set; } = true;
+
+        public GridPlane Plane { get; set; } = GridPlane.XZ;
     }
 }
