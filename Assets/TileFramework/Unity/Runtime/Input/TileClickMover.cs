@@ -27,7 +27,10 @@ namespace TileFramework.Unity.Input
         private void Update()
         {
             if (_mapper == null)
+            {
+                Debug.LogError("TileClickMover has no mapper");
                 return;
+            }
 
 
             if (!UnityEngine.Input.GetMouseButtonDown(0))

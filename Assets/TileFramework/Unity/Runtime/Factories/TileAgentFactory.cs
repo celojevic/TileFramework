@@ -39,30 +39,10 @@ namespace TileFramework.Unity.Factories
 
             if (presenter != null)
             {
-                IGridWorldMapper mapper =
-                    new SquareGridWorldMapper(
-                        new GridMapperSettings
-                        {
-                            Origin =
-                                settings.GridOrigin,
-
-                            TileSize =
-                                new Vector2(
-                                    settings.TileWidth,
-                                    settings.TileHeight),
-
-                            CenterTiles =
-                                settings.CenterTiles,
-
-                            Plane =
-                                settings.Plane
-                        });
-
-
                 IMovementPresenter movementPresenter =
                     _presentationFactory.Create(
                         agent.transform,
-                        mapper);
+                        world.Mapper);
 
 
                 presenter.Initialize(

@@ -1,7 +1,6 @@
 ﻿using UnityEngine;
 
 using TileFramework.Unity.Input;
-using TileFramework.Unity.Mapping;
 
 namespace TileFramework.Unity.Installation
 {
@@ -11,19 +10,15 @@ namespace TileFramework.Unity.Installation
         [SerializeField]
         private TileClickMover _clickMover;
 
-        [SerializeField]
-        private GridMapperSettingsAsset _settings;
-
+        [SerializeField] private TileWorld _world;
 
         private void Awake()
         {
-            SquareGridWorldMapper mapper =
-                new SquareGridWorldMapper(
-                    _settings.CreateRuntime());
-
-
-            _clickMover.Initialize(
-                mapper);
+            if (_world.Initialized)
+            {
+                _clickMover.Initialize(
+                    _world.Mapper);
+            }
         }
     }
 }

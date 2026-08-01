@@ -3,6 +3,8 @@
 using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
 using TileFramework.Core.Pathfinding;
+using TileFramework.Unity.Input;
+using TileFramework.Unity.Mapping;
 
 namespace TileFramework.Unity
 {
@@ -16,9 +18,11 @@ namespace TileFramework.Unity
         [SerializeField]
         private int width = 10;
 
-
+[SerializeField] private TileClickMover _clickMover;
         [SerializeField]
         private int height = 10;
+        
+        [SerializeField] private GridMapperSettingsAsset _mapperSettings;
 
 
         [SerializeField]
@@ -50,10 +54,17 @@ namespace TileFramework.Unity
                     heuristic,
                     movementRule);
 
-
+            SquareGridWorldMapper mapper =
+                new SquareGridWorldMapper(
+                    _mapperSettings.CreateRuntime());
+            
             world.Initialize(
                 grid,
-                pathService);
+                pathService,
+                mapper);
+            
+            _clickMover.Initialize(
+                world.Mapper);
         }
     }
 }

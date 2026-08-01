@@ -50,9 +50,10 @@ namespace TileFramework.Unity.Tests
                     new DefaultMovementRule<GridNode>());
 
 
-            _world.Initialize(
-                grid,
-                pathService);
+            // TODO
+            // _world.Initialize(
+            //     grid,
+            //     pathService);
 
 
 

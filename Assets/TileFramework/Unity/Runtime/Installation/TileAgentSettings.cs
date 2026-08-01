@@ -13,16 +13,5 @@ namespace TileFramework.Unity.Installation
         [Min(0.01f)]
         public float TilesPerSecond = 4f;
 
-
-        [Header("Grid")]
-        public float TileWidth = 1f;
-
-        public float TileHeight = 1f;
-        public GridPlane Plane = GridPlane.XY;
-
-        public Vector3 GridOrigin = Vector3.zero;
-
-
-        public bool CenterTiles = true;
     }
 }
