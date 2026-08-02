@@ -5,7 +5,8 @@ using TileFramework.Core.Pathfinding;
 namespace TileFramework.Core.Movement
 {
     public sealed class TileMovementController :
-        IMovementController
+        IMovementController,
+        IMovementPathProvider
     {
         private readonly IMovementDriver _driver;
 
@@ -19,6 +20,10 @@ namespace TileFramework.Core.Movement
 
 
         public MovementState State { get; private set; }
+
+        public Path ActivePath => _path;
+
+        public int ActivePathIndex => _pathIndex;
 
 
         public TileMovementController(

@@ -70,6 +70,27 @@ namespace TileFramework.Tests.Movement
                 MovementState.Cancelled,
                 controller.State);
         }
+
+        [Test]
+        public void Move_ExposesActivePath()
+        {
+            InstantMovementDriver driver =
+                new InstantMovementDriver();
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+            Path path = CreatePath();
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = path
+                });
+
+            Assert.AreSame(path, controller.ActivePath);
+            Assert.AreEqual(1, controller.ActivePathIndex);
+        }
         
         [Test]
         public void Move_EndsAtFinalTile()

@@ -794,6 +794,7 @@ GameObject:
   - component: {fileID: 1929629143}
   - component: {fileID: 1929629146}
   - component: {fileID: 1929629142}
+  - component: {fileID: 1929629147}
   m_Layer: 0
   m_Name: TileAgentObject
   m_TagString: Untagged
@@ -868,6 +869,33 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1a979f9af15f44eba9c17f9f67e47ec7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.TilePresenter
+--- !u!114 &1929629147
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1929629141}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e1ecdf1c5a9c3b846b8d89218bd0cafc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.Debugging.TileAgentDebugDrawer
+  _world: {fileID: 1865710548}
+  _agent: {fileID: 1929629144}
+  _drawPath: 1
+  _drawCurrentSegment: 1
+  _drawDestination: 1
+  _drawCurrentTile: 1
+  _drawLabels: 0
+  _traversedPathColor: {r: 0.4, g: 0.8, b: 1, a: 0.8}
+  _remainingPathColor: {r: 0.2, g: 1, b: 0.4, a: 0.9}
+  _currentSegmentColor: {r: 1, g: 0.85, b: 0.2, a: 1}
+  _destinationColor: {r: 1, g: 0.35, b: 0.2, a: 1}
+  _currentTileColor: {r: 0.3, g: 0.6, b: 1, a: 1}
+  _pathHeight: 0.1
+  _destinationRadius: 0.2
+  _currentTileRadius: 0.15
 --- !u!1 &2100452115
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,11 +1,14 @@
-﻿namespace TileFramework.Core.Movement
+﻿using TileFramework.Core.Pathfinding;
+
+namespace TileFramework.Core.Movement
 {
     /// <summary>
     /// Default implementation of a movement simulation.
     /// Wraps a movement controller and exposes the public simulation API.
     /// </summary>
     public sealed class DefaultMovementSimulation :
-        IMovementSimulation
+        IMovementSimulation,
+        IMovementPathProvider
     {
         private readonly IMovementController _controller;
 
@@ -16,6 +19,12 @@
                 return _controller.State;
             }
         }
+
+        public Path ActivePath =>
+            (_controller as IMovementPathProvider)?.ActivePath;
+
+        public int ActivePathIndex =>
+            (_controller as IMovementPathProvider)?.ActivePathIndex ?? 0;
 
         public DefaultMovementSimulation(
             IMovementController controller)

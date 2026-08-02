@@ -85,6 +85,28 @@ namespace TileFramework.Unity
                 return Snapshot.Progress;
             }
         }
+
+        public Path ActivePath
+        {
+            get
+            {
+                if (MovementSimulation is IMovementPathProvider provider)
+                    return provider.ActivePath;
+
+                return null;
+            }
+        }
+
+        public int ActivePathIndex
+        {
+            get
+            {
+                if (MovementSimulation is IMovementPathProvider provider)
+                    return provider.ActivePathIndex;
+
+                return 0;
+            }
+        }
         public void Initialize(
             IMovementSimulation simulation,
             IPathService pathService)
