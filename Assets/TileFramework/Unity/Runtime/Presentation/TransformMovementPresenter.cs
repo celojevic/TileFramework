@@ -14,16 +14,17 @@ namespace TileFramework.Unity.Presentation
             Transform target,
             IMovementInterpolator interpolator)
         {
-            this._target = target;
-            this._interpolator = interpolator;
+            _target = target;
+            _interpolator = interpolator;
         }
-
 
         public void Present(
             MovementSnapshot snapshot)
         {
-            _target.position =
+            Vector3 position =
                 _interpolator.Evaluate(snapshot);
+
+            _target.position = position;
         }
     }
 }

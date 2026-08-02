@@ -13,4 +13,5 @@ MonoBehaviour:
   m_Name: TileAgentSettings
   m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.Installation.TileAgentSettings
   TilesPerSecond: 4
-  _movementDriver: {fileID: 11400000, guid: 5d44d936831dd574cb00f49e3ed86865, type: 2}
+  _movementDriver: {fileID: 11400000, guid: 16119eaba8f35d947a5fea892b12322b, type: 2}
+  _interpolator: {fileID: 11400000, guid: 5f41000ea6a674a4284e1b04d1e437f7, type: 2}

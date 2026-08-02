@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 using TileFramework.Unity.Mapping;
 using TileFramework.Unity.Presentation;
 
@@ -8,12 +9,15 @@ namespace TileFramework.Unity.Factories
     {
         public IMovementPresenter Create(
             Transform target,
-            IGridWorldMapper mapper)
+            IGridWorldMapper mapper,
+            MovementInterpolatorProfile profile)
         {
-            IMovementInterpolator interpolator =
-                new LinearMovementInterpolator(
-                    mapper);
+            if (profile == null)
+                throw new InvalidOperationException(
+                    "No MovementInterpolatorProfile assigned.");
 
+            IMovementInterpolator interpolator =
+                profile.Create(mapper);
 
             return new TransformMovementPresenter(
                 target,

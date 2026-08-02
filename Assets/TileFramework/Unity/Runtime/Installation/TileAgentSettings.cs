@@ -1,5 +1,6 @@
 ﻿using TileFramework.Unity.Mapping;
 using TileFramework.Unity.Movement;
+using TileFramework.Unity.Presentation;
 using UnityEngine;
 
 namespace TileFramework.Unity.Installation
@@ -19,6 +20,12 @@ namespace TileFramework.Unity.Installation
 
         public MovementDriverProfile MovementDriver =>
             _movementDriver;
+        
+        [SerializeField]
+        private MovementInterpolatorProfile _interpolator;
+
+        public MovementInterpolatorProfile Interpolator =>
+            _interpolator;
 
     }
 }

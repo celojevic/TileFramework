@@ -2,6 +2,7 @@
 using TileFramework.Unity;
 using TileFramework.Unity.Factories;
 using TileFramework.Unity.Installation;
+using TileFramework.Unity.Presentation;
 
 public sealed class TileAgentFactory
 {
@@ -37,13 +38,17 @@ public sealed class TileAgentFactory
             simulation,
             world.PathService);
 
-
         if (presenter != null)
         {
-            presenter.Initialize(
+            IMovementPresenter movementPresenter =
                 _presentationFactory.Create(
                     agent.transform,
-                    world.Mapper));
+                    world.Mapper,
+                    settings.Interpolator);
+
+
+            presenter.Initialize(
+                movementPresenter);
         }
     }
 }
