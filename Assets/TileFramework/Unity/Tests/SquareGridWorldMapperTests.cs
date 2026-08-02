@@ -201,6 +201,30 @@ namespace TileFramework.Tests.Mapping
         }
 
         [Test]
+        public void GetTileCorner_XY_ReturnsCorrectPosition()
+        {
+            GridMapperSettings settings =
+                new GridMapperSettings
+                {
+                    Origin = Vector3.zero,
+                    TileSize = Vector2.one,
+                    CenterTiles = false,
+                    Plane = GridPlane.XY
+                };
+
+            SquareGridWorldMapper mapper =
+                new SquareGridWorldMapper(settings);
+
+            Vector3 result =
+                mapper.GetTileCorner(
+                    new TileCoordinate(2, 3));
+
+            Assert.AreEqual(
+                new Vector3(2f, 3f, 0f),
+                result);
+        }
+
+        [Test]
         public void WorldToTile_WithOrigin_ReturnsCorrectCoordinate()
         {
             GridMapperSettings settings =

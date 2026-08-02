@@ -1,0 +1,184 @@
+using TileFramework.Core.Grid;
+using TileFramework.Core.Math;
+using TileFramework.Unity.Mapping;
+using UnityEngine;
+
+namespace TileFramework.Unity.Debugging
+{
+    public sealed class TileGridDebugDrawer :
+        MonoBehaviour
+    {
+        [SerializeField]
+        private TileWorld _world;
+
+        [SerializeField]
+        private bool _drawGridLines = true;
+
+        [SerializeField]
+        private bool _drawTileStates;
+
+        [SerializeField]
+        private Color _gridLineColor = new(1f, 1f, 1f, 0.5f);
+
+        [SerializeField]
+        private Color _walkableColor = new(0f, 1f, 0f, 0.15f);
+
+        [SerializeField]
+        private Color _blockedColor = new(1f, 0f, 0f, 0.25f);
+
+        [SerializeField]
+        private float _tileStateHeight = 0.01f;
+
+        [SerializeField]
+        private GridMapperSettingsAsset _previewMapperSettings;
+
+        [SerializeField]
+        private int _previewWidth = 10;
+
+        [SerializeField]
+        private int _previewHeight = 10;
+
+        private void OnDrawGizmos()
+        {
+            if (!TryGetDrawContext(out GridDrawContext context))
+                return;
+
+            if (_drawGridLines)
+                DrawGridLines(context);
+
+            if (_drawTileStates && context.Grid != null)
+                DrawTileStates(context);
+        }
+
+        private bool TryGetDrawContext(out GridDrawContext context)
+        {
+            if (_world != null && _world.Initialized)
+            {
+                context = new GridDrawContext(
+                    _world.Grid.Bounds,
+                    _world.Mapper,
+                    _world.Grid);
+
+                return true;
+            }
+
+            if (_previewMapperSettings != null)
+            {
+                context = new GridDrawContext(
+                    new GridBounds(
+                        _previewWidth,
+                        _previewHeight),
+                    new SquareGridWorldMapper(
+                        _previewMapperSettings.CreateRuntime()));
+
+                return true;
+            }
+
+            context = default;
+            return false;
+        }
+
+        private void DrawGridLines(GridDrawContext context)
+        {
+            Gizmos.color = _gridLineColor;
+
+            GridBounds bounds = context.Bounds;
+            IGridWorldMapper mapper = context.Mapper;
+
+            for (int x = bounds.Min.X; x <= bounds.Max.X; x++)
+            {
+                Vector3 start =
+                    mapper.GetTileCorner(
+                        new TileCoordinate(
+                            x,
+                            bounds.Min.Y));
+
+                Vector3 end =
+                    mapper.GetTileCorner(
+                        new TileCoordinate(
+                            x,
+                            bounds.Max.Y));
+
+                Gizmos.DrawLine(start, end);
+            }
+
+            for (int y = bounds.Min.Y; y <= bounds.Max.Y; y++)
+            {
+                Vector3 start =
+                    mapper.GetTileCorner(
+                        new TileCoordinate(
+                            bounds.Min.X,
+                            y));
+
+                Vector3 end =
+                    mapper.GetTileCorner(
+                        new TileCoordinate(
+                            bounds.Max.X,
+                            y));
+
+                Gizmos.DrawLine(start, end);
+            }
+        }
+
+        private void DrawTileStates(GridDrawContext context)
+        {
+            GridBounds bounds = context.Bounds;
+            IGridWorldMapper mapper = context.Mapper;
+            IGrid<GridNode> grid = context.Grid;
+            GridMapperSettings settings = mapper.Settings;
+            Vector3 tileSize = GetTileGizmoSize(settings);
+
+            foreach (TileCoordinate coordinate in bounds.Enumerate())
+            {
+                if (!grid.TryGetNode(coordinate, out GridNode node))
+                    continue;
+
+                Gizmos.color =
+                    node.Walkable
+                        ? _walkableColor
+                        : _blockedColor;
+
+                Gizmos.DrawCube(
+                    mapper.GetTileCenter(coordinate),
+                    tileSize);
+            }
+        }
+
+        private Vector3 GetTileGizmoSize(GridMapperSettings settings)
+        {
+            switch (settings.Plane)
+            {
+                case GridPlane.XY:
+                    return new Vector3(
+                        settings.TileSize.x,
+                        settings.TileSize.y,
+                        _tileStateHeight);
+
+                default:
+                    return new Vector3(
+                        settings.TileSize.x,
+                        _tileStateHeight,
+                        settings.TileSize.y);
+            }
+        }
+
+        private readonly struct GridDrawContext
+        {
+            public GridBounds Bounds { get; }
+
+            public IGridWorldMapper Mapper { get; }
+
+            public IGrid<GridNode> Grid { get; }
+
+            public GridDrawContext(
+                GridBounds bounds,
+                IGridWorldMapper mapper,
+                IGrid<GridNode> grid = null)
+            {
+                Bounds = bounds;
+                Mapper = mapper;
+                Grid = grid;
+            }
+        }
+    }
+}

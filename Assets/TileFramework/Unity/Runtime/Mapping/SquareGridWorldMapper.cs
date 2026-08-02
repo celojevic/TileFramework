@@ -62,11 +62,25 @@ namespace TileFramework.Unity.Mapping
             float x =
                 coordinate.X * Settings.TileSize.x;
 
-            float z =
+            float y =
                 coordinate.Y * Settings.TileSize.y;
 
-            return Settings.Origin +
-                   new Vector3(x, 0f, z);
+            switch (Settings.Plane)
+            {
+                case GridPlane.XY:
+                    return Settings.Origin +
+                           new Vector3(
+                               x,
+                               y,
+                               0f);
+
+                default:
+                    return Settings.Origin +
+                           new Vector3(
+                               x,
+                               0f,
+                               y);
+            }
         }
         
         public TileCoordinate WorldToTile(
