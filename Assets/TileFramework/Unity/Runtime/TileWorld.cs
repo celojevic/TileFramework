@@ -37,8 +37,6 @@ namespace TileFramework.Unity
             PathService = pathService;
             Mapper = mapper;
             Initialized = true;
-            Debug.Log(
-                "World mapper: " + Mapper);
         }
         
     }
