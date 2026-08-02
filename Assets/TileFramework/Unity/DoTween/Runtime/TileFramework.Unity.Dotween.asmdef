@@ -1,0 +1,18 @@
+{
+    "name": "TileFramework.Unity.Dotween",
+    "rootNamespace": "TileFramework.Unity.Dotween",
+    "references": [
+        "GUID:56488ce0daca31440b68ddb8ff475677",
+        "GUID:df82f8f83c5f2c244873b30eaeab533e",
+        "GUID:d27fec3c9cd0fa7439b241eafc419d8c"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

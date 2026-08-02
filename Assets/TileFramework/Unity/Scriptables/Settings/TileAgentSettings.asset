@@ -13,7 +13,4 @@ MonoBehaviour:
   m_Name: TileAgentSettings
   m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.Installation.TileAgentSettings
   TilesPerSecond: 4
-  TileWidth: 1
-  TileHeight: 1
-  GridOrigin: {x: 0, y: 0, z: 0}
-  CenterTiles: 1
+  _movementDriver: {fileID: 11400000, guid: 5d44d936831dd574cb00f49e3ed86865, type: 2}

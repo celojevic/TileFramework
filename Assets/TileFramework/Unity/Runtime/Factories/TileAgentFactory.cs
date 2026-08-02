@@ -1,53 +1,49 @@
-﻿using UnityEngine;
-using TileFramework.Core.Movement;
+﻿using TileFramework.Core.Movement;
+using TileFramework.Unity;
+using TileFramework.Unity.Factories;
 using TileFramework.Unity.Installation;
-using TileFramework.Unity.Mapping;
-using TileFramework.Unity.Presentation;
 
-namespace TileFramework.Unity.Factories
+public sealed class TileAgentFactory
 {
-    public sealed class TileAgentFactory
+    private readonly PresentationFactory _presentationFactory;
+
+
+    public TileAgentFactory()
     {
-        private readonly MovementSimulationFactory _simulationFactory;
-        private readonly PresentationFactory _presentationFactory;
+        _presentationFactory =
+            new PresentationFactory();
+    }
 
 
-        public TileAgentFactory()
+    public void Create(
+        TileAgent agent,
+        TilePresenter presenter,
+        TileWorld world,
+        TileAgentSettings settings)
+    {
+        MovementSimulationFactory simulationFactory =
+            new MovementSimulationFactory(
+                settings.MovementDriver);
+
+
+        IMovementSimulation simulation =
+            simulationFactory.Create(
+                agent,
+                world,
+                settings);
+
+
+        agent.Initialize(
+            simulation,
+            world.PathService);
+
+
+        if (presenter != null)
         {
-            _simulationFactory =
-                new MovementSimulationFactory();
-
-
-            _presentationFactory =
-                new PresentationFactory();
-        }
-
-        public void Create(
-            TileAgent agent,
-            TilePresenter presenter,
-            TileWorld world,
-            TileAgentSettings settings)
-        {
-            IMovementSimulation simulation =
-                _simulationFactory.Create(
-                    settings.TilesPerSecond);
-
-            agent.Initialize(
-                simulation,
-                world.PathService);
-
-
-            if (presenter != null)
-            {
-                IMovementPresenter movementPresenter =
-                    _presentationFactory.Create(
-                        agent.transform,
-                        world.Mapper);
-
-
-                presenter.Initialize(
-                    movementPresenter);
-            }
+            presenter.Initialize(
+                _presentationFactory.Create(
+                    agent.transform,
+                    world.Mapper));
         }
     }
 }

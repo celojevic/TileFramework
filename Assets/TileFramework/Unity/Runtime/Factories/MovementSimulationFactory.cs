@@ -1,15 +1,31 @@
 ﻿using TileFramework.Core.Movement;
+using TileFramework.Unity.Installation;
+using TileFramework.Unity.Movement;
 
 namespace TileFramework.Unity.Factories
 {
     public sealed class MovementSimulationFactory
     {
+        private readonly MovementDriverProfile _profile;
+
+
+        public MovementSimulationFactory(
+            MovementDriverProfile profile)
+        {
+            _profile = profile;
+        }
+
+
         public IMovementSimulation Create(
-            float tilesPerSecond)
+            TileAgent agent,
+            TileWorld world,
+            TileAgentSettings settings)
         {
             IMovementDriver driver =
-                new TileInterpolationDriver(
-                    tilesPerSecond);
+                _profile.Create(
+                    agent,
+                    world,
+                    settings);
 
 
             TileMovementController controller =
