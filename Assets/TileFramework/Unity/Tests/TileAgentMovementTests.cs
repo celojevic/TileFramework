@@ -167,7 +167,6 @@ namespace TileFramework.Tests.Movement
                 result.State);
         }
 
-
         [Test]
         public void MoveTo_StartsMovement()
         {
@@ -185,6 +184,14 @@ namespace TileFramework.Tests.Movement
 
             agent.MoveTo(
                 new TileCoordinate(1,0));
+
+
+            Assert.AreEqual(
+                MovementState.Moving,
+                agent.State);
+
+
+            agent.Tick(0f);
 
 
             Assert.AreEqual(
