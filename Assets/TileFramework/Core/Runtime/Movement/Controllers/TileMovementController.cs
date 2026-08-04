@@ -140,27 +140,14 @@ namespace TileFramework.Core.Movement
                 _driver.Progress,
                 State);
         }
-
+        
         private void ConsumeArrivals()
         {
-            if (State != MovementState.Moving)
-                return;
-
-            if (!_driver.HasArrived)
-                return;
-
-            CompleteSegment();
-        }
-        
-        private void CompleteSegment()
-        {
-            if (_pathIndex + 1 >= _path.Nodes.Count)
+            while (State == MovementState.Moving &&
+                   _driver.HasArrived)
             {
-                Complete();
-                return;
+                MoveNext();
             }
-
-            MoveNext();
         }
 
         private void MoveNext()

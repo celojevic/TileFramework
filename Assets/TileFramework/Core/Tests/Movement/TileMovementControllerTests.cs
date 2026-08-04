@@ -21,12 +21,15 @@ namespace TileFramework.Tests.Movement
                 2);
         }
 
-
         [Test]
         public void Move_CompletesInstantPath()
         {
             InstantMovementDriver driver =
                 new InstantMovementDriver();
+
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
 
             TileMovementController controller =
                 new TileMovementController(driver);
@@ -39,8 +42,12 @@ namespace TileFramework.Tests.Movement
                 });
 
 
-            controller.Tick(1f);
+            Assert.AreEqual(
+                MovementState.Moving,
+                controller.State);
 
+
+            controller.Tick(1f);
 
             Assert.AreEqual(
                 MovementState.Completed,
@@ -48,7 +55,7 @@ namespace TileFramework.Tests.Movement
 
 
             Assert.AreEqual(
-                new TileCoordinate(2,0),
+                new TileCoordinate(2, 0),
                 driver.CurrentTile);
         }
 
@@ -70,8 +77,9 @@ namespace TileFramework.Tests.Movement
                 MovementState.Cancelled,
                 controller.State);
         }
+        
         [Test]
-        public void InstantDriver_CompletesEntirePathImmediately()
+        public void InstantDriver_CompletesSegmentOnTick()
         {
             InstantMovementDriver driver =
                 new InstantMovementDriver();
@@ -92,9 +100,18 @@ namespace TileFramework.Tests.Movement
 
 
             Assert.AreEqual(
+                MovementState.Moving,
+                controller.State);
+
+
+            controller.Tick(0f);
+
+
+            Assert.AreEqual(
                 MovementState.Completed,
                 controller.State);
         }
+        
         [Test]
         public void Move_ExposesActivePath()
         {
@@ -138,20 +155,25 @@ namespace TileFramework.Tests.Movement
             InstantMovementDriver driver =
                 new InstantMovementDriver();
 
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
+
             TileMovementController controller =
                 new TileMovementController(driver);
 
 
-            Path path = new Path(
-                new List<TileCoordinate>
-                {
-                    new TileCoordinate(0, 0),
-                    new TileCoordinate(1, 0),
-                    new TileCoordinate(2, 0),
-                    new TileCoordinate(3, 0)
-                },
-                true,
-                3);
+            Path path =
+                new Path(
+                    new List<TileCoordinate>
+                    {
+                        new TileCoordinate(0, 0),
+                        new TileCoordinate(1, 0),
+                        new TileCoordinate(2, 0),
+                        new TileCoordinate(3, 0)
+                    },
+                    true,
+                    3);
 
 
             MovementResult result =
@@ -163,6 +185,10 @@ namespace TileFramework.Tests.Movement
 
 
             Assert.IsTrue(result.Success);
+
+
+            controller.Tick(0f);
+
 
             Assert.AreEqual(
                 MovementState.Completed,
@@ -179,6 +205,10 @@ namespace TileFramework.Tests.Movement
         {
             InstantMovementDriver driver =
                 new InstantMovementDriver();
+
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
 
             TileMovementController controller =
                 new TileMovementController(driver);
@@ -201,6 +231,14 @@ namespace TileFramework.Tests.Movement
             Assert.Contains(
                 MovementEvent.Started,
                 listener.Events);
+
+
+            Assert.IsFalse(
+                listener.Events.Contains(
+                    MovementEvent.Completed));
+
+
+            controller.Tick(0f);
 
 
             Assert.Contains(

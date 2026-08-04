@@ -15,21 +15,23 @@ namespace TileFramework.Core.Pathfinding
         private readonly HeuristicType _heuristic;
 
         private readonly IMovementRule<TNode> _movementRule;
-
+        
+        private readonly IOccupancyMap _occupancy;
 
         public AStarPathService(
             IGrid<TNode> grid,
             IPathfinder<TNode> pathfinder,
             HeuristicType heuristic,
-            IMovementRule<TNode> movementRule)
+            IMovementRule<TNode> movementRule,
+            IOccupancyMap occupancy)
         {
             _grid = grid;
             _pathfinder = pathfinder;
             _heuristic = heuristic;
             _movementRule = movementRule;
+            _occupancy = occupancy;
         }
-
-
+        
         public Path FindPath(
             TileCoordinate start,
             TileCoordinate destination)
@@ -41,12 +43,14 @@ namespace TileFramework.Core.Pathfinding
                     Start = start,
                     Goal = destination,
                     Heuristic = _heuristic,
-                    MovementRule = _movementRule
+                    MovementRule = _movementRule,
+                    Occupancy = _occupancy
                 };
 
 
             return _pathfinder.FindPath(
                 request);
         }
+        
     }
 }

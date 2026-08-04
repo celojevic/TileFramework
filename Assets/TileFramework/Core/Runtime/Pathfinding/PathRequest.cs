@@ -17,6 +17,8 @@ namespace TileFramework.Core.Pathfinding
         public PathOptions Options { get; set; }
 
         public HeuristicType Heuristic { get; set; }
+        
+        public IOccupancyMap Occupancy { get; set; }
 
         public PathRequest()
         {

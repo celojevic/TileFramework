@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using System.Linq;
+using NUnit.Framework;
 
 using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
@@ -27,9 +28,70 @@ namespace TileFramework.Tests.Pathfinding
                 return 1f;
             }
         }
+        
+        [Test]
+        public void FindPath_FailsWhenGoalOccupied()
+        {
+            OccupancyMap occupancy =
+                new OccupancyMap();
 
 
-        private AStarPathService<GridNode> CreateService()
+            TileCoordinate goal =
+                new TileCoordinate(2,0);
+
+
+            occupancy.TryOccupy(
+                goal);
+
+
+            AStarPathService<GridNode> service =
+                CreateService(
+                    occupancy);
+
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0,0),
+                    goal);
+
+
+            Assert.IsFalse(
+                path.Success);
+        }
+        
+        [Test]
+        public void FindPath_SkipsOccupiedTiles()
+        {
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+
+            occupancy.TryOccupy(
+                new TileCoordinate(1,0));
+
+
+            AStarPathService<GridNode> service =
+                CreateService(
+                    occupancy);
+
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0,0),
+                    new TileCoordinate(2,0));
+
+
+            Assert.IsTrue(
+                path.Success);
+
+
+            Assert.IsFalse(
+                path.Nodes.Contains(
+                    new TileCoordinate(1,0)));
+        }
+        
+        private AStarPathService<GridNode> CreateService(
+            IOccupancyMap occupancy = null)
         {
             SquareGrid grid =
                 new SquareGrid(
@@ -44,7 +106,8 @@ namespace TileFramework.Tests.Pathfinding
                 grid,
                 pathfinder,
                 HeuristicType.Manhattan,
-                new TestMovementRule());
+                new TestMovementRule(),
+                occupancy);
         }
 
 

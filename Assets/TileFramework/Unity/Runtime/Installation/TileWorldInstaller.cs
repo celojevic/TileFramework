@@ -47,21 +47,26 @@ namespace TileFramework.Unity
                 new AStarPathfinder<GridNode>();
 
 
+            IOccupancyMap occupancy =
+                new OccupancyMap();
             AStarPathService<GridNode> pathService =
                 new AStarPathService<GridNode>(
                     grid,
                     pathfinder,
                     heuristic,
-                    movementRule);
+                    movementRule,
+                    occupancy);
 
             SquareGridWorldMapper mapper =
                 new SquareGridWorldMapper(
                     _mapperSettings.CreateRuntime());
-            
+
+
             world.Initialize(
                 grid,
                 pathService,
-                mapper);
+                mapper,
+                occupancy);
             
             _clickMover.Initialize(
                 world.Mapper);

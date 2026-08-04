@@ -31,32 +31,6 @@ namespace TileFramework.Unity.Tests
                 _worldObject.AddComponent<TileWorld>();
 
 
-            SquareGrid grid =
-                new SquareGrid(
-                    new GridBounds(
-                        10,
-                        10));
-
-
-            AStarPathfinder<GridNode> pathfinder =
-                new AStarPathfinder<GridNode>();
-
-
-            AStarPathService<GridNode> pathService =
-                new AStarPathService<GridNode>(
-                    grid,
-                    pathfinder,
-                    HeuristicType.Manhattan,
-                    new DefaultMovementRule<GridNode>());
-
-
-            // TODO
-            // _world.Initialize(
-            //     grid,
-            //     pathService);
-
-
-
             _agentObject =
                 new GameObject(
                     "TestAgent");

@@ -6,7 +6,7 @@ using TileFramework.Unity.Mapping;
 
 namespace TileFramework.Unity
 {
-    public sealed class TileWorld :
+    public sealed partial class TileWorld :
         MonoBehaviour
     {
         public IGrid<GridNode> Grid
@@ -14,6 +14,13 @@ namespace TileFramework.Unity
             get;
             private set;
         }
+
+        public IOccupancyMap Occupancy
+        {
+            get;
+            private set;
+        }
+
         public bool Initialized { get; private set; }
 
         public IPathService PathService
@@ -21,23 +28,26 @@ namespace TileFramework.Unity
             get;
             private set;
         }
-        
+
         public IGridWorldMapper Mapper
         {
             get;
             private set;
         }
 
+
         public void Initialize(
             IGrid<GridNode> grid,
             IPathService pathService,
-            IGridWorldMapper mapper)
+            IGridWorldMapper mapper,
+            IOccupancyMap occupancy)
         {
             Grid = grid;
             PathService = pathService;
             Mapper = mapper;
+            Occupancy = occupancy;
+
             Initialized = true;
         }
-        
     }
 }

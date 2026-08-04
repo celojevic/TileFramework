@@ -16,6 +16,15 @@ namespace TileFramework.Core.Pathfinding
             {
                 return FailedPath();
             }
+            
+            if (request.Occupancy != null)
+            {
+                if (request.Occupancy.IsOccupied(request.Start) ||
+                    request.Occupancy.IsOccupied(request.Goal))
+                {
+                    return FailedPath();
+                }
+            }
 
             PriorityQueue<PathNode> open = new PriorityQueue<PathNode>();
             Dictionary<TileCoordinate, PathNode> nodes = new Dictionary<TileCoordinate, PathNode>();
@@ -44,9 +53,18 @@ namespace TileFramework.Core.Pathfinding
                 TNode currentGridNode = grid.GetNode(current.Coordinate);
 
                 IReadOnlyList<TNode> neighbors = grid.GetNeighbors(current.Coordinate);
-
+               
+                
                 foreach (TNode neighbor in neighbors)
                 {
+                    if (request.Occupancy != null &&
+                        request.Occupancy.IsOccupied(
+                            neighbor.Coordinate))
+                    {
+                        continue;
+                    }
+
+
                     if (!request.MovementRule.CanTraverse(currentGridNode, neighbor))
                         continue;
 
