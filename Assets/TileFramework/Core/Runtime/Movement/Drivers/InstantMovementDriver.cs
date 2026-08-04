@@ -22,7 +22,7 @@ namespace TileFramework.Core.Movement
 
 
 
-        public void Begin(TileCoordinate start)
+        public void Initialize(TileCoordinate start)
         {
             CurrentTile = start;
             FromTile = start;

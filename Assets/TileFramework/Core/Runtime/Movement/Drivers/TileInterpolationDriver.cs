@@ -35,7 +35,7 @@ namespace TileFramework.Core.Movement
 
 
 
-        public void Begin(
+        public void Initialize(
             TileCoordinate start)
         {
             CurrentTile = start;

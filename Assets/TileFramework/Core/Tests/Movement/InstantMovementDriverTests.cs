@@ -15,7 +15,7 @@ namespace TileFramework.Tests.Movement
             TileCoordinate start =
                 new TileCoordinate(2, 3);
 
-            driver.Begin(start);
+            driver.Initialize(start);
 
             Assert.AreEqual(
                 start,
@@ -29,7 +29,7 @@ namespace TileFramework.Tests.Movement
             InstantMovementDriver driver =
                 new InstantMovementDriver();
 
-            driver.Begin(
+            driver.Initialize(
                 new TileCoordinate(0, 0));
 
             TileCoordinate destination =
@@ -49,7 +49,7 @@ namespace TileFramework.Tests.Movement
             InstantMovementDriver driver =
                 new InstantMovementDriver();
 
-            driver.Begin(
+            driver.Initialize(
                 new TileCoordinate(0, 0));
 
             TileCoordinate before =

@@ -70,17 +70,50 @@ namespace TileFramework.Tests.Movement
                 MovementState.Cancelled,
                 controller.State);
         }
-
         [Test]
-        public void Move_ExposesActivePath()
+        public void InstantDriver_CompletesEntirePathImmediately()
         {
             InstantMovementDriver driver =
                 new InstantMovementDriver();
 
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
+
             TileMovementController controller =
                 new TileMovementController(driver);
 
-            Path path = CreatePath();
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = CreatePath()
+                });
+
+
+            Assert.AreEqual(
+                MovementState.Completed,
+                controller.State);
+        }
+        [Test]
+        public void Move_ExposesActivePath()
+        {
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(
+                    1f);
+
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
+
+            TileMovementController controller =
+                new TileMovementController(
+                    driver);
+
+
+            Path path =
+                CreatePath();
+
 
             controller.Move(
                 new MovementRequest
@@ -88,8 +121,15 @@ namespace TileFramework.Tests.Movement
                     Path = path
                 });
 
-            Assert.AreSame(path, controller.ActivePath);
-            Assert.AreEqual(1, controller.ActivePathIndex);
+
+            Assert.AreSame(
+                path,
+                controller.ActivePath);
+
+
+            Assert.AreEqual(
+                1,
+                controller.ActivePathIndex);
         }
         
         [Test]

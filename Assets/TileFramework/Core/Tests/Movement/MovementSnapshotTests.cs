@@ -24,7 +24,7 @@ namespace TileFramework.Tests.Movement
                 new TileCoordinate(1,0);
 
 
-            driver.Begin(start);
+            driver.Initialize(start);
 
             driver.MoveTo(target);
 

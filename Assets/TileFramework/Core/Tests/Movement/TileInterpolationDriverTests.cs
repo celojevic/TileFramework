@@ -17,7 +17,7 @@ namespace TileFramework.Tests.Movement
                 new TileCoordinate(2, 3);
 
 
-            driver.Begin(start);
+            driver.Initialize(start);
 
 
             Assert.AreEqual(
@@ -56,7 +56,7 @@ namespace TileFramework.Tests.Movement
                 new TileInterpolationDriver(4f);
 
 
-            driver.Begin(
+            driver.Initialize(
                 new TileCoordinate(0, 0));
 
 
@@ -98,7 +98,7 @@ namespace TileFramework.Tests.Movement
                 new TileInterpolationDriver(2f);
 
 
-            driver.Begin(
+            driver.Initialize(
                 new TileCoordinate(0, 0));
 
 
@@ -127,7 +127,7 @@ namespace TileFramework.Tests.Movement
                 new TileInterpolationDriver(2f);
 
 
-            driver.Begin(
+            driver.Initialize(
                 new TileCoordinate(0, 0));
 
 
@@ -167,7 +167,7 @@ namespace TileFramework.Tests.Movement
                 new TileInterpolationDriver(2f);
 
 
-            driver.Begin(
+            driver.Initialize(
                 new TileCoordinate(0, 0));
 
 

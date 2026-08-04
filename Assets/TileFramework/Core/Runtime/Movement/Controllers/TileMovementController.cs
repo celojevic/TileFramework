@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using TileFramework.Core.Math;
 using TileFramework.Core.Pathfinding;
 
@@ -34,7 +35,6 @@ namespace TileFramework.Core.Movement
         }
 
 
-
         public void AddListener(
             IMovementListener listener)
         {
@@ -45,13 +45,11 @@ namespace TileFramework.Core.Movement
         }
 
 
-
         public void RemoveListener(
             IMovementListener listener)
         {
             _listeners.Remove(listener);
         }
-
 
 
         public MovementResult Move(
@@ -67,7 +65,6 @@ namespace TileFramework.Core.Movement
                     MovementEvent.Failed,
                     _driver.CurrentTile);
 
-
                 return new MovementResult
                 {
                     Success = false,
@@ -77,12 +74,14 @@ namespace TileFramework.Core.Movement
 
 
             _path = request.Path;
-
             _pathIndex = 0;
 
 
-            _driver.Begin(
-                _path.Nodes[0]);
+            if (_driver.CurrentTile != _path.Nodes[0])
+            {
+                throw new InvalidOperationException(
+                    "Path does not begin at the driver's current tile.");
+            }
 
 
             State = MovementState.Moving;
@@ -90,7 +89,8 @@ namespace TileFramework.Core.Movement
 
             Notify(
                 MovementEvent.Started,
-                _path.Nodes[0]);
+                _driver.CurrentTile);
+
 
             MoveNext();
 
@@ -105,7 +105,8 @@ namespace TileFramework.Core.Movement
         }
 
 
-        public void Tick(float deltaTime)
+        public void Tick(
+            float deltaTime)
         {
             _driver.Tick(deltaTime);
 
@@ -114,7 +115,34 @@ namespace TileFramework.Core.Movement
 
             ConsumeArrivals();
         }
-        
+
+
+        public void Cancel()
+        {
+            _path = null;
+            _pathIndex = 0;
+
+            _driver.Stop();
+
+            State = MovementState.Cancelled;
+
+            Notify(
+                MovementEvent.Cancelled,
+                _driver.CurrentTile);
+        }
+
+
+        public MovementSnapshot GetSnapshot()
+        {
+            return new MovementSnapshot(
+                _driver.CurrentTile,
+                _driver.FromTile,
+                _driver.ToTile,
+                _driver.Progress,
+                State);
+        }
+
+
         private void ConsumeArrivals()
         {
             while (State == MovementState.Moving &&
@@ -129,7 +157,6 @@ namespace TileFramework.Core.Movement
         {
             _pathIndex++;
 
-
             if (_pathIndex >= _path.Nodes.Count)
             {
                 Complete();
@@ -140,9 +167,8 @@ namespace TileFramework.Core.Movement
             TileCoordinate next =
                 _path.Nodes[_pathIndex];
 
-
-            _driver.MoveTo(next);
-
+            _driver.MoveTo(
+                next);
 
             Notify(
                 MovementEvent.TileChanged,
@@ -150,37 +176,14 @@ namespace TileFramework.Core.Movement
         }
 
 
-
         private void Complete()
         {
             State = MovementState.Completed;
-
 
             Notify(
                 MovementEvent.Completed,
                 _driver.CurrentTile);
         }
-
-
-
-        public void Cancel()
-        {
-            _path = null;
-
-            _pathIndex = 0;
-
-
-            _driver.Stop();
-
-
-            State = MovementState.Cancelled;
-
-
-            Notify(
-                MovementEvent.Cancelled,
-                _driver.CurrentTile);
-        }
-
 
 
         private void Notify(
@@ -189,22 +192,10 @@ namespace TileFramework.Core.Movement
         {
             for (int i = 0; i < _listeners.Count; i++)
             {
-                _listeners[i]
-                    .OnMovementEvent(
-                        movementEvent,
-                        tile);
+                _listeners[i].OnMovementEvent(
+                    movementEvent,
+                    tile);
             }
         }
-        
-        public MovementSnapshot GetSnapshot()
-        {
-            return new MovementSnapshot(
-                _driver.CurrentTile,
-                _driver.FromTile,
-                _driver.ToTile,
-                _driver.Progress,
-                State);
-        }
-        
     }
 }

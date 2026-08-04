@@ -15,7 +15,7 @@ namespace TileFramework.Core.Movement
         bool HasArrived { get; }
 
 
-        void Begin(
+        void Initialize(
             TileCoordinate start);
 
 
