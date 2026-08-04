@@ -18,7 +18,8 @@ namespace TileFramework.Unity
         [SerializeField]
         private int width = 10;
 
-[SerializeField] private TileClickMover _clickMover;
+        [SerializeField] private TileClickMover _clickMover;
+        
         [SerializeField]
         private int height = 10;
         
@@ -49,6 +50,7 @@ namespace TileFramework.Unity
 
             IOccupancyMap occupancy =
                 new OccupancyMap();
+            
             AStarPathService<GridNode> pathService =
                 new AStarPathService<GridNode>(
                     grid,
@@ -70,6 +72,8 @@ namespace TileFramework.Unity
             
             _clickMover.Initialize(
                 world.Mapper);
+            
+            Debug.Log($"Installed tile world");
         }
     }
 }

@@ -8,6 +8,7 @@ namespace TileFramework.Unity.Debugging
     public sealed class TileGridDebugDrawer :
         MonoBehaviour
     {
+        
         [SerializeField]
         private TileWorld _world;
 
@@ -37,7 +38,14 @@ namespace TileFramework.Unity.Debugging
 
         [SerializeField]
         private int _previewHeight = 10;
+        
+        [Header("Occupancy")]
+        [SerializeField]
+        private bool _drawOccupancy;
 
+        [SerializeField]
+        private Color _occupiedColor = new(1f, 0.5f, 0f, 0.35f);
+        
         private void OnDrawGizmos()
         {
             if (!TryGetDrawContext(out GridDrawContext context))
@@ -48,6 +56,36 @@ namespace TileFramework.Unity.Debugging
 
             if (_drawTileStates && context.Grid != null)
                 DrawTileStates(context);
+
+            if (_drawOccupancy && context.Occupancy != null)
+                DrawOccupancy(context);
+        }
+        
+        private void DrawOccupancy(
+            GridDrawContext context)
+        {
+            GridBounds bounds = context.Bounds;
+            IGridWorldMapper mapper = context.Mapper;
+
+            Vector3 tileSize =
+                GetTileGizmoSize(
+                    mapper.Settings);
+
+
+            foreach (TileCoordinate coordinate in bounds.Enumerate())
+            {
+                if (!context.Occupancy.IsOccupied(coordinate))
+                    continue;
+
+
+                Gizmos.color =
+                    _occupiedColor;
+
+
+                Gizmos.DrawCube(
+                    mapper.GetTileCenter(coordinate),
+                    tileSize);
+            }
         }
 
         private bool TryGetDrawContext(out GridDrawContext context)
@@ -57,7 +95,8 @@ namespace TileFramework.Unity.Debugging
                 context = new GridDrawContext(
                     _world.Grid.Bounds,
                     _world.Mapper,
-                    _world.Grid);
+                    _world.Grid,
+                    _world.Occupancy);
 
                 return true;
             }
@@ -161,7 +200,7 @@ namespace TileFramework.Unity.Debugging
                         settings.TileSize.y);
             }
         }
-
+        
         private readonly struct GridDrawContext
         {
             public GridBounds Bounds { get; }
@@ -170,14 +209,19 @@ namespace TileFramework.Unity.Debugging
 
             public IGrid<GridNode> Grid { get; }
 
+            public IOccupancyMap Occupancy { get; }
+
+
             public GridDrawContext(
                 GridBounds bounds,
                 IGridWorldMapper mapper,
-                IGrid<GridNode> grid = null)
+                IGrid<GridNode> grid = null,
+                IOccupancyMap occupancy = null)
             {
                 Bounds = bounds;
                 Mapper = mapper;
                 Grid = grid;
+                Occupancy = occupancy;
             }
         }
     }

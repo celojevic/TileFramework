@@ -9,7 +9,7 @@ namespace TileFramework.Unity.Installation
         private TileWorld world;
 
 
-        private void Awake()
+        private void Start()
         {
             TileObstacle obstacle =
                 GetComponent<TileObstacle>();
@@ -27,6 +27,9 @@ namespace TileFramework.Unity.Installation
 
             world.Occupancy.TryOccupy(
                 obstacle.Coordinate);
+            
+            
+            Debug.Log($"Installed obstacle", this);
         }
 
 
