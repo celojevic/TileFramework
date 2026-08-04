@@ -26,11 +26,18 @@ namespace TileFramework.Tests.Movement
             }
         }
 
-
         private TileMovementController CreateController()
         {
+            InstantMovementDriver driver =
+                new InstantMovementDriver();
+
+
+            driver.Initialize(
+                new TileCoordinate(0,0));
+
+
             return new TileMovementController(
-                new InstantMovementDriver());
+                driver);
         }
 
 
@@ -62,7 +69,6 @@ namespace TileFramework.Tests.Movement
                 controller);
         }
 
-
         [Test]
         public void Move_ForwardsToController()
         {
@@ -79,6 +85,14 @@ namespace TileFramework.Tests.Movement
 
 
             Assert.IsTrue(result.Success);
+
+            Assert.AreEqual(
+                MovementState.Moving,
+                simulation.State);
+
+
+            simulation.Tick(0f);
+
 
             Assert.AreEqual(
                 MovementState.Completed,
@@ -138,7 +152,6 @@ namespace TileFramework.Tests.Movement
                 snapshot.CurrentTile);
         }
 
-
         [Test]
         public void Listener_ReceivesEvents()
         {
@@ -156,6 +169,9 @@ namespace TileFramework.Tests.Movement
             Assert.Contains(
                 MovementEvent.Started,
                 listener.Events);
+
+
+            simulation.Tick(0f);
 
 
             Assert.Contains(

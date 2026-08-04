@@ -94,7 +94,6 @@ namespace TileFramework.Core.Movement
 
             MoveNext();
 
-            ConsumeArrivals();
 
             return new MovementResult
             {
@@ -142,16 +141,27 @@ namespace TileFramework.Core.Movement
                 State);
         }
 
-
         private void ConsumeArrivals()
         {
-            while (State == MovementState.Moving &&
-                   _driver.HasArrived)
-            {
-                MoveNext();
-            }
-        }
+            if (State != MovementState.Moving)
+                return;
 
+            if (!_driver.HasArrived)
+                return;
+
+            CompleteSegment();
+        }
+        
+        private void CompleteSegment()
+        {
+            if (_pathIndex + 1 >= _path.Nodes.Count)
+            {
+                Complete();
+                return;
+            }
+
+            MoveNext();
+        }
 
         private void MoveNext()
         {
