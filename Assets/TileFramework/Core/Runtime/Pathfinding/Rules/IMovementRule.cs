@@ -10,9 +10,18 @@ namespace TileFramework.Core.Pathfinding
     {
         bool CanTraverse(
             TNode from,
-            TNode to);
+            TNode to,
+            IOccupancyMap occupancy);
+
 
         float GetCost(
+            TNode from,
+            TNode to);
+
+
+        bool CanMoveDiagonal(
+            IGrid<TNode> grid,
+            IOccupancyMap occupancy,
             TNode from,
             TNode to);
     }

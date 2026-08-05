@@ -13,13 +13,11 @@ namespace TileFramework.Tests.Pathfinding
         private sealed class TestMovementRule :
             IMovementRule<GridNode>
         {
-            public bool CanTraverse(
-                GridNode from,
-                GridNode to)
+
+            public bool CanTraverse(GridNode from, GridNode to, IOccupancyMap occupancy)
             {
                 return true;
             }
-
 
             public float GetCost(
                 GridNode from,
@@ -27,6 +25,12 @@ namespace TileFramework.Tests.Pathfinding
             {
                 return 1f;
             }
+
+            public bool CanMoveDiagonal(IGrid<GridNode> grid, IOccupancyMap occupancy, GridNode from, GridNode to)
+            {
+                return true;
+            }
+
         }
         
         [Test]

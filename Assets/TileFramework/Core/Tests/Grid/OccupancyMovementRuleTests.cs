@@ -47,7 +47,7 @@ namespace TileFramework.Tests.Core.Pathfinding
                 };
 
             Assert.IsTrue(
-                rule.CanTraverse(from, to));
+                rule.CanTraverse(from, to, occupancy));
         }
 
 
@@ -84,7 +84,7 @@ namespace TileFramework.Tests.Core.Pathfinding
                 };
 
             Assert.IsFalse(
-                rule.CanTraverse(from, to));
+                rule.CanTraverse(from, to, occupancy));
         }
 
 

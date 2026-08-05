@@ -7,6 +7,8 @@ namespace TileFramework.Core.Pathfinding
     public sealed class AStarPathfinder<TNode> : IPathfinder<TNode>
         where TNode : IGridNode
     {
+        
+        
         public Path FindPath(PathRequest<TNode> request)
         {
             IGrid<TNode> grid = request.Grid;
@@ -63,10 +65,24 @@ namespace TileFramework.Core.Pathfinding
                     {
                         continue;
                     }
-
-
-                    if (!request.MovementRule.CanTraverse(currentGridNode, neighbor))
+                    
+                    if (!request.MovementRule.CanTraverse(
+                            currentGridNode,
+                            neighbor,
+                            request.Occupancy))
+                    {
                         continue;
+                    }
+
+
+                    if (!request.MovementRule.CanMoveDiagonal(
+                            grid,
+                            request.Occupancy,
+                            currentGridNode,
+                            neighbor))
+                    {
+                        continue;
+                    }
 
                     PathNode neighborNode = GetNode(
                         nodes,
