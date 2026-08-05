@@ -7,25 +7,45 @@ namespace TileFramework.Core.Grid
     public sealed class SquareGrid : 
         IGrid<GridNode>
     {
-        private static readonly TileCoordinate[] NeighborOffsets =
+        private static readonly TileCoordinate[] OrthogonalOffsets =
         {
             TileCoordinate.Up,
             TileCoordinate.Down,
             TileCoordinate.Left,
             TileCoordinate.Right
         };
+        
+        private static readonly TileCoordinate[] EightWayOffsets =
+        {
+            TileCoordinate.Up,
+            TileCoordinate.Down,
+            TileCoordinate.Left,
+            TileCoordinate.Right,
+
+            TileCoordinate.Up + TileCoordinate.Left,
+            TileCoordinate.Up + TileCoordinate.Right,
+            TileCoordinate.Down + TileCoordinate.Left,
+            TileCoordinate.Down + TileCoordinate.Right
+        };
 
         private readonly GridNode[,] _nodes;
+        
+        private readonly List<GridNode> _neighbors =
+            new(8);
 
         public GridBounds Bounds { get; }
 
         public int Width => Bounds.Width;
 
         public int Height => Bounds.Height;
+        
+        private readonly NeighborMode _neighborMode;
 
-        public SquareGrid(GridBounds bounds)
+        public SquareGrid(GridBounds bounds,
+            NeighborMode neighborMode = NeighborMode.Orthogonal)
         {
             Bounds = bounds;
+            _neighborMode = neighborMode;
 
             _nodes = new GridNode[Width, Height];
 
@@ -67,22 +87,32 @@ namespace TileFramework.Core.Grid
         {
             return GetNeighbors(GetNode(coordinate));
         }
-
-        public IReadOnlyList<GridNode> GetNeighbors(IGridNode node)
+        
+        public IReadOnlyList<GridNode> GetNeighbors(
+            IGridNode node)
         {
-            List<GridNode> neighbors = new(4);
+            _neighbors.Clear();
 
-            foreach (var offset in NeighborOffsets)
+            TileCoordinate[] offsets =
+                _neighborMode == NeighborMode.EightWay
+                    ? EightWayOffsets
+                    : OrthogonalOffsets;
+
+            foreach (TileCoordinate offset in offsets)
             {
-                TileCoordinate neighborCoordinate = node.Coordinate + offset;
+                TileCoordinate neighborCoordinate =
+                    node.Coordinate + offset;
 
-                if (TryGetNode(neighborCoordinate, out var neighbor))
+                if (TryGetNode(
+                        neighborCoordinate,
+                        out GridNode neighbor))
                 {
-                    neighbors.Add(neighbor);
+                    _neighbors.Add(
+                        neighbor);
                 }
             }
 
-            return neighbors;
+            return _neighbors;
         }
 
         private GridNode GetInternal(TileCoordinate coordinate)

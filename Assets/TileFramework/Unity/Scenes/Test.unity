@@ -904,6 +904,7 @@ MonoBehaviour:
   _clickMover: {fileID: 2100452116}
   height: 10
   _mapperSettings: {fileID: 11400000, guid: 34dd01ad30850874498ae89b47ee0639, type: 2}
+  _neighborMode: 1
   heuristic: 0
 --- !u!4 &1900687390
 Transform:

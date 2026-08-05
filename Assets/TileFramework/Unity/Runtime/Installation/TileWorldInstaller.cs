@@ -11,6 +11,11 @@ namespace TileFramework.Unity
     public sealed class TileWorldInstaller :
         MonoBehaviour
     {
+        public NeighborMode NeighborMode =>
+            _neighborMode;
+        
+        
+        
         [SerializeField]
         private TileWorld world;
 
@@ -25,6 +30,8 @@ namespace TileFramework.Unity
         
         [SerializeField] private GridMapperSettingsAsset _mapperSettings;
 
+        [SerializeField] private NeighborMode _neighborMode = NeighborMode.Orthogonal;
+
 
         [SerializeField]
         private HeuristicType heuristic =
@@ -37,7 +44,10 @@ namespace TileFramework.Unity
                 new SquareGrid(
                     new GridBounds(
                         width,
-                        height));
+                        height
+                    ),
+                    _neighborMode
+                );
 
 
             DefaultMovementRule<GridNode> movementRule =
