@@ -74,7 +74,7 @@ namespace TileFramework.Core.Tests.Grid
         }
         
         [Test]
-        public void TwoByTwo_CannotMoveOutsideGrid()
+        public void TwoByTwo_DestinationOutsideFootprintBounds_ResolvesToClosestValidAnchor()
         {
             SquareGrid grid =
                 new SquareGrid(
@@ -83,7 +83,6 @@ namespace TileFramework.Core.Tests.Grid
 
             OccupancyMap occupancy =
                 new OccupancyMap();
-
 
             AStarPathService<GridNode> service =
                 new AStarPathService<GridNode>(
@@ -95,16 +94,17 @@ namespace TileFramework.Core.Tests.Grid
                         occupancy),
                     occupancy);
 
-
             Path path =
                 service.FindPath(
                     new TileCoordinate(0, 0),
                     new TileCoordinate(2, 2),
                     GridFootprint.TwoByTwo);
 
+            Assert.IsTrue(path.Success);
 
-            Assert.IsFalse(
-                path.Success);
+            Assert.AreEqual(
+                new TileCoordinate(1, 1),
+                path.End);
         }
         
         [Test]
@@ -184,9 +184,8 @@ namespace TileFramework.Core.Tests.Grid
             Assert.IsFalse(path.Success);
         }
 
-
         [Test]
-        public void TwoByTwo_FailsWhenGoalDoesNotFit()
+        public void TwoByTwo_GoalDoesNotFit_ResolvesToClosestValidAnchor()
         {
             SquareGrid grid =
                 new SquareGrid(
@@ -206,15 +205,17 @@ namespace TileFramework.Core.Tests.Grid
                         occupancy),
                     occupancy);
 
-
             Path path =
                 service.FindPath(
                     new TileCoordinate(0, 0),
                     new TileCoordinate(3, 3),
                     GridFootprint.TwoByTwo);
 
+            Assert.IsTrue(path.Success);
 
-            Assert.IsFalse(path.Success);
+            Assert.AreEqual(
+                new TileCoordinate(2, 2),
+                path.End);
         }
         
         
