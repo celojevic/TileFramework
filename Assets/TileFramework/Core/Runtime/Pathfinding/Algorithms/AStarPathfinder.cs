@@ -40,15 +40,6 @@ namespace TileFramework.Core.Pathfinding
                     return FailedPath();
                 }
             }
-            
-            if (request.Occupancy != null)
-            {
-                if (request.Occupancy.IsOccupied(request.Start) ||
-                    request.Occupancy.IsOccupied(request.Goal))
-                {
-                    return FailedPath();
-                }
-            }
 
             PriorityQueue<PathNode> open = new PriorityQueue<PathNode>();
             Dictionary<TileCoordinate, PathNode> nodes = new Dictionary<TileCoordinate, PathNode>();

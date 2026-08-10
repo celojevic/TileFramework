@@ -26,11 +26,6 @@ namespace TileFramework.Tests.Pathfinding
                 return 1f;
             }
 
-            public bool CanMoveDiagonal(IGrid<GridNode> grid, IOccupancyMap occupancy, GridNode from, GridNode to)
-            {
-                return true;
-            }
-
         }
         
         [Test]

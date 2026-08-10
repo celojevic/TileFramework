@@ -3,6 +3,7 @@ using TileFramework.Core.Math;
 
 namespace TileFramework.Core.Pathfinding
 {
+    
     public sealed class GridFootprintValidator<TNode> :
         IFootprintValidator<TNode>
         where TNode : IGridNode
