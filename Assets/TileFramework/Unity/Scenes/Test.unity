@@ -205,6 +205,10 @@ MonoBehaviour:
   _previewHeight: 64
   _drawOccupancy: 1
   _occupiedColor: {r: 1, g: 0.5, b: 0, a: 0.35}
+  _drawAgentFootprints: 1
+  _agentFootprintColor: {r: 0, g: 0.5, b: 1, a: 0.2}
+  _agentFootprintHeight: 0.02
+  _agents: []
 --- !u!4 &595130349
 Transform:
   m_ObjectHideFlags: 0
@@ -994,6 +998,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d63bb74d93a643dda94f2cd8918948d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.TileAgent
+  _footprintWidth: 2
+  _footprintHeight: 2
 --- !u!4 &1929629145
 Transform:
   m_ObjectHideFlags: 0

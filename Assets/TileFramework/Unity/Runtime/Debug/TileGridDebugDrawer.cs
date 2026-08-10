@@ -46,6 +46,24 @@ namespace TileFramework.Unity.Debugging
         [SerializeField]
         private Color _occupiedColor = new(1f, 0.5f, 0f, 0.35f);
         
+        
+        
+        [Header("Footprints")]
+        [SerializeField]
+        private bool _drawAgentFootprints = true;
+
+        [SerializeField]
+        private Color _agentFootprintColor =
+            new Color(0f, 0.5f, 1f, 0.2f);
+
+        [SerializeField]
+        private float _agentFootprintHeight = 0.02f;
+
+        [SerializeField]
+        private TileAgent[] _agents;
+        
+        
+        
         private void OnDrawGizmos()
         {
             if (!TryGetDrawContext(out GridDrawContext context))
@@ -59,6 +77,80 @@ namespace TileFramework.Unity.Debugging
 
             if (_drawOccupancy && context.Occupancy != null)
                 DrawOccupancy(context);
+            
+            if (_drawAgentFootprints)
+                DrawAgentFootprints(context);
+        }
+        
+        private void DrawAgentFootprints(
+            GridDrawContext context)
+        {
+            if (_agents == null)
+                return;
+
+            IGridWorldMapper mapper =
+                context.Mapper;
+
+            GridMapperSettings settings =
+                mapper.Settings;
+
+            Vector3 tileSize =
+                GetFootprintGizmoSize(settings);
+
+            Gizmos.color =
+                _agentFootprintColor;
+
+            foreach (TileAgent agent in _agents)
+            {
+                if (agent == null)
+                    continue;
+
+                GridFootprint footprint =
+                    agent.Footprint;
+
+                TileCoordinate anchor =
+                    agent.CurrentTile;
+
+                for (int y = 0; y < footprint.Height; y++)
+                {
+                    for (int x = 0; x < footprint.Width; x++)
+                    {
+                        TileCoordinate coordinate =
+                            new TileCoordinate(
+                                anchor.X + x,
+                                anchor.Y + y);
+
+                        if (!context.Bounds.Contains(
+                                coordinate))
+                        {
+                            continue;
+                        }
+
+                        Gizmos.DrawCube(
+                            mapper.GetTileCenter(coordinate),
+                            tileSize);
+                    }
+                }
+            }
+        }
+        
+        private Vector3 GetFootprintGizmoSize(
+            GridMapperSettings settings)
+        {
+            switch (settings.Plane)
+            {
+                case GridPlane.XY:
+                    return new Vector3(
+                        settings.TileSize.x,
+                        settings.TileSize.y,
+                        _agentFootprintHeight);
+
+                default:
+                    return new Vector3(
+                        settings.TileSize.x,
+                        _agentFootprintHeight,
+                        settings.TileSize.y);
+            }
         }
         
         private void DrawOccupancy(

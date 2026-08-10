@@ -4,6 +4,7 @@ using UnityEngine;
 using TileFramework.Core.Math;
 using TileFramework.Core.Movement;
 using TileFramework.Core.Pathfinding;
+using TileFramework.Unity.Mapping;
 
 namespace TileFramework.Unity
 {
@@ -20,7 +21,6 @@ namespace TileFramework.Unity
 
         [SerializeField]
         private int _footprintHeight = 1;
-        
         
         public GridFootprint Footprint
         {
@@ -281,5 +281,13 @@ namespace TileFramework.Unity
                 provider.RemoveListener(this);
             }
         }
+        
+        private void OnValidate()
+        {
+            _footprintWidth = Mathf.Max(1, _footprintWidth);
+            _footprintHeight = Mathf.Max(1, _footprintHeight);
+        }
+        
+        
     }
 }
