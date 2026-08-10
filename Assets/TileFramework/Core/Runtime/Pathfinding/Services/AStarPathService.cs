@@ -1,4 +1,5 @@
-﻿using TileFramework.Core.Grid;
+﻿using System.Collections.Generic;
+using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
 using TileFramework.Core.Movement;
 
@@ -14,7 +15,7 @@ namespace TileFramework.Core.Pathfinding
         private readonly IMovementRule<TNode> _movementRule;
         private readonly IOccupancyMap _occupancy;
         private readonly IFootprintValidator<TNode> _footprintValidator;
-
+        private readonly GridFootprintGoalResolver<TNode> _goalResolver;
 
         public AStarPathService(
             IGrid<TNode> grid,
@@ -47,6 +48,7 @@ namespace TileFramework.Core.Pathfinding
             _movementRule = movementRule;
             _occupancy = occupancy;
             _footprintValidator = footprintValidator;
+            _goalResolver = new GridFootprintGoalResolver<TNode>();
         }
 
 
@@ -59,19 +61,39 @@ namespace TileFramework.Core.Pathfinding
                 destination,
                 GridFootprint.OneByOne);
         }
-
-
+        
+        
         public Path FindPath(
             TileCoordinate start,
             TileCoordinate destination,
             GridFootprint footprint)
         {
+            if (!_footprintValidator.CanOccupy(
+                    _grid,
+                    _occupancy,
+                    start,
+                    footprint))
+            {
+                return FailedPath();
+            }
+
+            if (!_goalResolver.TryResolve(
+                    _grid,
+                    _occupancy,
+                    destination,
+                    footprint,
+                    _footprintValidator,
+                    out TileCoordinate goal))
+            {
+                return FailedPath();
+            }
+
             PathRequest<TNode> request =
                 new PathRequest<TNode>
                 {
                     Grid = _grid,
                     Start = start,
-                    Goal = destination,
+                    Goal = goal,
                     Heuristic = _heuristic,
                     MovementRule = _movementRule,
                     Occupancy = _occupancy,
@@ -79,9 +101,17 @@ namespace TileFramework.Core.Pathfinding
                     FootprintValidator = _footprintValidator
                 };
 
-
             return _pathfinder.FindPath(
                 request);
         }
+        
+        private static Path FailedPath()
+        {
+            return new Path(
+                new List<TileCoordinate>(),
+                false,
+                0f);
+        }
+        
     }
 }

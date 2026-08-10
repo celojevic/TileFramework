@@ -30,6 +30,7 @@ namespace TileFramework.Core.Pathfinding
             return candidates;
         }
 
+
         public bool TryResolve(
             IGrid<TNode> grid,
             IOccupancyMap occupancy,
