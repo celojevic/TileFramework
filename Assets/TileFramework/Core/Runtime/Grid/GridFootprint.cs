@@ -31,5 +31,38 @@
 
         public static GridFootprint TwoByTwo =>
             new GridFootprint(2, 2);
+        
+        public override bool Equals(object obj)
+        {
+            return obj is GridFootprint other &&
+                   Width == other.Width &&
+                   Height == other.Height;
+        }
+
+
+        public override int GetHashCode()
+        {
+            unchecked
+            {
+                return (Width * 397) ^ Height;
+            }
+        }
+
+
+        public static bool operator ==(
+            GridFootprint left,
+            GridFootprint right)
+        {
+            return left.Width == right.Width &&
+                   left.Height == right.Height;
+        }
+
+
+        public static bool operator !=(
+            GridFootprint left,
+            GridFootprint right)
+        {
+            return !(left == right);
+        }
     }
 }

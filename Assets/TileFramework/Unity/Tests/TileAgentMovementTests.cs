@@ -10,6 +10,7 @@ namespace TileFramework.Tests.Movement
 {
     public class TileAgentMovementTests
     {
+        
         private sealed class FakePathService :
             IPathService
         {
@@ -254,7 +255,37 @@ namespace TileFramework.Tests.Movement
                 pathService.ReceivedFootprint);
         }
         
+        [Test]
+        public void Footprint_DefaultsToOneByOne()
+        {
+            TileAgent agent =
+                new TileAgent();
+
+            Assert.AreEqual(
+                GridFootprint.OneByOne,
+                agent.Footprint);
+        }
         
+        [Test]
+        public void MoveTo_ExplicitFootprint_OverridesAgentFootprint()
+        {
+            FakePathService pathService =
+                new FakePathService
+                {
+                    PathToReturn = CreateValidPath()
+                };
+
+            TileAgent agent =
+                CreateAgent(pathService);
+
+            agent.MoveTo(
+                new TileCoordinate(1, 0),
+                GridFootprint.TwoByTwo);
+
+            Assert.AreEqual(
+                GridFootprint.TwoByTwo,
+                pathService.ReceivedFootprint);
+        }
         
     }
 }

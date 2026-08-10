@@ -14,6 +14,24 @@ namespace TileFramework.Unity
         MonoBehaviour,
         IMovementListener
     {
+        
+        [SerializeField]
+        private int _footprintWidth = 1;
+
+        [SerializeField]
+        private int _footprintHeight = 1;
+        
+        
+        public GridFootprint Footprint
+        {
+            get
+            {
+                return new GridFootprint(
+                    _footprintWidth,
+                    _footprintHeight);
+            }
+        }
+        
         public event Action MovementStarted;
         public event Action MovementCompleted;
         public event Action MovementCancelled;
@@ -134,7 +152,7 @@ namespace TileFramework.Unity
         {
             return MoveTo(
                 destination,
-                GridFootprint.OneByOne);
+                Footprint);
         }
 
 
