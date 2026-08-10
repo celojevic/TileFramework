@@ -19,6 +19,28 @@ namespace TileFramework.Core.Pathfinding
                 return FailedPath();
             }
             
+            if (request.FootprintValidator != null)
+            {
+                if (!request.FootprintValidator.CanOccupy(
+                        grid,
+                        request.Occupancy,
+                        request.Start,
+                        request.Footprint))
+                {
+                    return FailedPath();
+                }
+
+
+                if (!request.FootprintValidator.CanOccupy(
+                        grid,
+                        request.Occupancy,
+                        request.Goal,
+                        request.Footprint))
+                {
+                    return FailedPath();
+                }
+            }
+            
             if (request.Occupancy != null)
             {
                 if (request.Occupancy.IsOccupied(request.Start) ||
@@ -59,6 +81,17 @@ namespace TileFramework.Core.Pathfinding
                 
                 foreach (TNode neighbor in neighbors)
                 {
+                    
+                    if (request.FootprintValidator != null &&
+                        !request.FootprintValidator.CanOccupy(
+                            grid,
+                            request.Occupancy,
+                            neighbor.Coordinate,
+                            request.Footprint))
+                    {
+                        continue;
+                    }
+                    
                     if (request.Occupancy != null &&
                         request.Occupancy.IsOccupied(
                             neighbor.Coordinate))

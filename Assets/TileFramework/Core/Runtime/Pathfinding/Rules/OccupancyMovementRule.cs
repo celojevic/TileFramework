@@ -1,5 +1,4 @@
 ﻿using TileFramework.Core.Grid;
-using TileFramework.Core.Math;
 
 namespace TileFramework.Core.Pathfinding
 {
@@ -19,18 +18,23 @@ namespace TileFramework.Core.Pathfinding
             _occupancy = occupancy;
         }
 
+
         public bool CanTraverse(
             TNode from,
             TNode to,
             IOccupancyMap occupancy)
         {
-            return _baseRule.CanTraverse(
-                       from,
-                       to,
-                       occupancy)
-                   &&
-                   !_occupancy.IsOccupied(
-                       to.Coordinate);
+            if (!_baseRule.CanTraverse(
+                    from,
+                    to,
+                    occupancy))
+            {
+                return false;
+            }
+
+
+            return !_occupancy.IsOccupied(
+                to.Coordinate);
         }
 
 
@@ -50,43 +54,11 @@ namespace TileFramework.Core.Pathfinding
             TNode from,
             TNode to)
         {
-            if (!_baseRule.CanMoveDiagonal(
-                    grid,
-                    occupancy,
-                    from,
-                    to))
-            {
-                return false;
-            }
-
-
-            int dx =
-                to.Coordinate.X -
-                from.Coordinate.X;
-
-            int dy =
-                to.Coordinate.Y -
-                from.Coordinate.Y;
-
-
-            if (dx == 0 || dy == 0)
-                return true;
-
-
-            TileCoordinate horizontal =
-                new TileCoordinate(
-                    from.Coordinate.X + dx,
-                    from.Coordinate.Y);
-
-
-            TileCoordinate vertical =
-                new TileCoordinate(
-                    from.Coordinate.X,
-                    from.Coordinate.Y + dy);
-
-
-            return !_occupancy.IsOccupied(horizontal)
-                   && !_occupancy.IsOccupied(vertical);
+            return _baseRule.CanMoveDiagonal(
+                grid,
+                occupancy,
+                from,
+                to);
         }
     }
 }

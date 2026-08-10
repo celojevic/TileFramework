@@ -3,7 +3,7 @@ using TileFramework.Core.Math;
 
 namespace TileFramework.Core.Pathfinding
 {
-    public class PathRequest<TNode>
+    public sealed class PathRequest<TNode>
         where TNode : IGridNode
     {
         public IGrid<TNode> Grid { get; set; }
@@ -12,21 +12,15 @@ namespace TileFramework.Core.Pathfinding
 
         public TileCoordinate Goal { get; set; }
 
+        public HeuristicType Heuristic { get; set; }
+
         public IMovementRule<TNode> MovementRule { get; set; }
 
-        public PathOptions Options { get; set; }
-
-        public HeuristicType Heuristic { get; set; }
-        
         public IOccupancyMap Occupancy { get; set; }
-            = new OccupancyMap();
 
-        public PathRequest()
-        {
-            MovementRule = new DefaultMovementRule<TNode>();
-            Options = new PathOptions();
-            Heuristic = HeuristicType.Manhattan;
-        }
+        public GridFootprint Footprint { get; set; } =
+            GridFootprint.OneByOne;
+
+        public IFootprintValidator<TNode> FootprintValidator { get; set; }
     }
-
 }
