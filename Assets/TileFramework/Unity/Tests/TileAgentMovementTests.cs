@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using NUnit.Framework;
-
+using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
 using TileFramework.Core.Movement;
 using TileFramework.Core.Pathfinding;
@@ -18,7 +18,8 @@ namespace TileFramework.Tests.Movement
             public TileCoordinate ReceivedStart;
 
             public TileCoordinate ReceivedDestination;
-
+            
+            public GridFootprint ReceivedFootprint;
 
             public Path FindPath(
                 TileCoordinate start,
@@ -26,6 +27,18 @@ namespace TileFramework.Tests.Movement
             {
                 ReceivedStart = start;
                 ReceivedDestination = destination;
+
+                return PathToReturn;
+            }
+
+            public Path FindPath(
+                TileCoordinate start,
+                TileCoordinate destination,
+                GridFootprint footprint)
+            {
+                ReceivedStart = start;
+                ReceivedDestination = destination;
+                ReceivedFootprint = footprint;
 
                 return PathToReturn;
             }
@@ -198,5 +211,50 @@ namespace TileFramework.Tests.Movement
                 MovementState.Completed,
                 agent.State);
         }
+        
+        [Test]
+        public void MoveTo_DefaultsToOneByOneFootprint()
+        {
+            FakePathService pathService =
+                new FakePathService
+                {
+                    PathToReturn = CreateValidPath()
+                };
+
+            TileAgent agent =
+                CreateAgent(pathService);
+
+            agent.MoveTo(
+                new TileCoordinate(1, 0));
+
+            Assert.AreEqual(
+                GridFootprint.OneByOne,
+                pathService.ReceivedFootprint);
+        }
+
+
+        [Test]
+        public void MoveTo_TwoByTwo_PassesFootprintToPathService()
+        {
+            FakePathService pathService =
+                new FakePathService
+                {
+                    PathToReturn = CreateValidPath()
+                };
+
+            TileAgent agent =
+                CreateAgent(pathService);
+
+            agent.MoveTo(
+                new TileCoordinate(1, 0),
+                GridFootprint.TwoByTwo);
+
+            Assert.AreEqual(
+                GridFootprint.TwoByTwo,
+                pathService.ReceivedFootprint);
+        }
+        
+        
+        
     }
 }

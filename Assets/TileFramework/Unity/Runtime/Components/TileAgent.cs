@@ -1,4 +1,5 @@
 ﻿using System;
+using TileFramework.Core.Grid;
 using UnityEngine;
 using TileFramework.Core.Math;
 using TileFramework.Core.Movement;
@@ -131,6 +132,16 @@ namespace TileFramework.Unity
         public MovementResult MoveTo(
             TileCoordinate destination)
         {
+            return MoveTo(
+                destination,
+                GridFootprint.OneByOne);
+        }
+
+
+        public MovementResult MoveTo(
+            TileCoordinate destination,
+            GridFootprint footprint)
+        {
             EnsureInitialized();
 
             MovementSnapshot snapshot =
@@ -139,7 +150,8 @@ namespace TileFramework.Unity
             Path path =
                 _pathService.FindPath(
                     snapshot.CurrentTile,
-                    destination);
+                    destination,
+                    footprint);
 
 
             if (path == null ||
