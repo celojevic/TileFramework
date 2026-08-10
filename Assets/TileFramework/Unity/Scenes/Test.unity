@@ -208,7 +208,8 @@ MonoBehaviour:
   _drawAgentFootprints: 1
   _agentFootprintColor: {r: 0, g: 0.5, b: 1, a: 0.2}
   _agentFootprintHeight: 0.02
-  _agents: []
+  _agents:
+  - {fileID: 1929629144}
 --- !u!4 &595130349
 Transform:
   m_ObjectHideFlags: 0

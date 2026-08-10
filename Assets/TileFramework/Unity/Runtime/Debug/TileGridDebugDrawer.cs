@@ -105,6 +105,9 @@ namespace TileFramework.Unity.Debugging
                 if (agent == null)
                     continue;
 
+                // avoid throws in edit mode
+                if (agent.MovementSimulation == null) continue;
+
                 GridFootprint footprint =
                     agent.Footprint;
 
