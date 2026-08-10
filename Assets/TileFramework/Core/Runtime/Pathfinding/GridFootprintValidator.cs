@@ -22,17 +22,23 @@ namespace TileFramework.Core.Pathfinding
                             anchor.X + x,
                             anchor.Y + y);
 
+                    if (!grid.TryGetNode(
+                            coordinate,
+                            out TNode node))
+                    {
+                        return false;
+                    }
 
-                    if (!CanOccupyTile(
-                            grid,
-                            occupancy,
-                            coordinate))
+                    if (!node.Walkable)
+                        return false;
+
+                    if (occupancy != null &&
+                        occupancy.IsOccupied(coordinate))
                     {
                         return false;
                     }
                 }
             }
-
 
             return true;
         }
@@ -52,24 +58,12 @@ namespace TileFramework.Core.Pathfinding
                 to.Y - from.Y;
 
 
-            // Normal cardinal movement.
-            if (dx == 0 || dy == 0)
+            // We only support one-tile transitions.
+            if (dx < -1 || dx > 1 ||
+                dy < -1 || dy > 1)
             {
-                return CanOccupy(
-                    grid,
-                    occupancy,
-                    to,
-                    footprint);
+                return false;
             }
-
-
-            // This validator only deals with one-tile
-            // cardinal/diagonal movement.
-            if (dx != 1 && dx != -1)
-                return false;
-
-            if (dy != 1 && dy != -1)
-                return false;
 
 
             // The destination footprint must fit.
@@ -83,8 +77,23 @@ namespace TileFramework.Core.Pathfinding
             }
 
 
-            // A diagonal move must also be possible
-            // through both cardinal transitions.
+            // Cardinal movement does not need diagonal
+            // corner validation.
+            if (dx == 0 || dy == 0)
+                return true;
+
+
+            // Diagonal movement.
+            //
+            // The entire footprint must be able to make
+            // both component movements independently.
+            //
+            // A -> horizontal
+            // A -> vertical
+            //
+            // If either transition is blocked, the diagonal
+            // transition is blocked as well.
+
             TileCoordinate horizontal =
                 new TileCoordinate(
                     from.X + dx,
@@ -111,34 +120,6 @@ namespace TileFramework.Core.Pathfinding
                     occupancy,
                     vertical,
                     footprint))
-            {
-                return false;
-            }
-
-
-            return true;
-        }
-
-
-        private static bool CanOccupyTile(
-            IGrid<TNode> grid,
-            IOccupancyMap occupancy,
-            TileCoordinate coordinate)
-        {
-            if (!grid.TryGetNode(
-                    coordinate,
-                    out TNode node))
-            {
-                return false;
-            }
-
-
-            if (!node.Walkable)
-                return false;
-
-
-            if (occupancy != null &&
-                occupancy.IsOccupied(coordinate))
             {
                 return false;
             }

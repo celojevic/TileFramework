@@ -18,11 +18,5 @@ namespace TileFramework.Core.Pathfinding
             TNode from,
             TNode to);
 
-
-        bool CanMoveDiagonal(
-            IGrid<TNode> grid,
-            IOccupancyMap occupancy,
-            TNode from,
-            TNode to);
     }
 }

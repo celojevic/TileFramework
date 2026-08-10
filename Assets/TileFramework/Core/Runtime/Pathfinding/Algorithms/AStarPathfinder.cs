@@ -124,9 +124,7 @@ namespace TileFramework.Core.Pathfinding
 
 
                     neighborNode.Parent = current;
-
                     neighborNode.G = newCost;
-
                     neighborNode.H =
                         HeuristicResolver.Calculate(
                             request.Heuristic,

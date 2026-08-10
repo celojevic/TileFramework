@@ -16,7 +16,17 @@ namespace TileFramework.Core.Pathfinding
             TNode to,
             IOccupancyMap occupancy)
         {
-            return to.Walkable;
+            if (!to.Walkable)
+                return false;
+
+            if (occupancy != null &&
+                occupancy.IsOccupied(
+                    to.Coordinate))
+            {
+                return false;
+            }
+
+            return true;
         }
 
 
@@ -44,64 +54,6 @@ namespace TileFramework.Core.Pathfinding
 
 
             return to.Cost;
-        }
-
-
-        public bool CanMoveDiagonal(
-            IGrid<TNode> grid,
-            IOccupancyMap occupancy,
-            TNode from,
-            TNode to)
-        {
-            int dx =
-                to.Coordinate.X -
-                from.Coordinate.X;
-
-            int dy =
-                to.Coordinate.Y -
-                from.Coordinate.Y;
-
-
-            if (dx == 0 || dy == 0)
-                return true;
-
-
-            TileCoordinate horizontal =
-                new TileCoordinate(
-                    from.Coordinate.X + dx,
-                    from.Coordinate.Y);
-
-            TileCoordinate vertical =
-                new TileCoordinate(
-                    from.Coordinate.X,
-                    from.Coordinate.Y + dy);
-
-
-            if (!grid.TryGetNode(
-                    horizontal,
-                    out TNode horizontalNode))
-            {
-                return false;
-            }
-
-
-            if (!grid.TryGetNode(
-                    vertical,
-                    out TNode verticalNode))
-            {
-                return false;
-            }
-
-
-            return CanTraverse(
-                       from,
-                       horizontalNode,
-                       occupancy)
-                   &&
-                   CanTraverse(
-                       from,
-                       verticalNode,
-                       occupancy);
         }
     }
 }
