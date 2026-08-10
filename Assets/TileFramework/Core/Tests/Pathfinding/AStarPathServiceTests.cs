@@ -188,6 +188,166 @@ namespace TileFramework.Tests.Pathfinding
 
 
         [Test]
+        public void TwoByTwo_GoalResolver_PrefersClosestAnchor()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(7, 7));
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            AStarPathService<GridNode> service =
+                CreateService(
+                    grid,
+                    occupancy);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 2),
+                    new TileCoordinate(4, 2),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsTrue(path.Success);
+
+            Assert.AreEqual(
+                new TileCoordinate(4, 2),
+                path.End);
+        }
+        
+        [Test]
+        public void TwoByTwo_GoalLeftOfObstacle_StopsAdjacent()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(7, 7));
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            occupancy.TryOccupy(
+                new TileCoordinate(3, 3));
+
+            AStarPathService<GridNode> service =
+                CreateService(
+                    grid,
+                    occupancy);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 3),
+                    new TileCoordinate(2, 3),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsTrue(path.Success);
+
+            Assert.AreEqual(
+                new TileCoordinate(1, 3),
+                path.End);
+        }
+        
+        [Test]
+        public void TwoByTwo_GoalRightOfObstacle_StopsAdjacent()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(7, 7));
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            occupancy.TryOccupy(
+                new TileCoordinate(3, 3));
+
+            AStarPathService<GridNode> service =
+                CreateService(
+                    grid,
+                    occupancy);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(5, 3),
+                    new TileCoordinate(4, 3),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsTrue(path.Success);
+
+            Assert.AreEqual(
+                new TileCoordinate(4, 3),
+                path.End);
+        }
+        
+        /// <summary>
+        /// test that the resolver doesn't choose an anchor that causes the footprint itself to overlap the obstacle
+        /// </summary>
+        [Test]
+        public void TwoByTwo_GoalNearObstacle_NeverEndsOverlapping()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(7, 7));
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            occupancy.TryOccupy(
+                new TileCoordinate(3, 3));
+
+            AStarPathService<GridNode> service =
+                CreateService(
+                    grid,
+                    occupancy);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 2),
+                    new TileCoordinate(2, 3),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsTrue(path.Success);
+
+            Assert.AreNotEqual(
+                new TileCoordinate(2, 3),
+                path.End);
+
+            Assert.IsFalse(
+                occupancy.IsOccupied(
+                    path.End));
+        }
+        
+        /// <summary>
+        /// Your resolver needs to handle the case where no footprint-sized position can reach the requested destination
+        /// </summary>
+        [Test]
+        public void TwoByTwo_CompletelySurroundedGoal_ReturnsFailure()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5));
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            occupancy.TryOccupy(new TileCoordinate(2, 2));
+            occupancy.TryOccupy(new TileCoordinate(2, 3));
+            occupancy.TryOccupy(new TileCoordinate(3, 2));
+            occupancy.TryOccupy(new TileCoordinate(3, 3));
+
+            AStarPathService<GridNode> service =
+                CreateService(
+                    grid,
+                    occupancy);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(2, 2),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsFalse(path.Success);
+        }
+        
+        [Test]
         public void TwoByTwo_DestinationBesideObstacle_ResolvesToClosestValidAnchor()
         {
             SquareGrid grid =
