@@ -81,24 +81,18 @@ namespace TileFramework.Core.Pathfinding
                 
                 foreach (TNode neighbor in neighbors)
                 {
-                    
                     if (request.FootprintValidator != null &&
-                        !request.FootprintValidator.CanOccupy(
+                        !request.FootprintValidator.CanMove(
                             grid,
                             request.Occupancy,
+                            current.Coordinate,
                             neighbor.Coordinate,
                             request.Footprint))
                     {
                         continue;
                     }
-                    
-                    if (request.Occupancy != null &&
-                        request.Occupancy.IsOccupied(
-                            neighbor.Coordinate))
-                    {
-                        continue;
-                    }
-                    
+
+
                     if (!request.MovementRule.CanTraverse(
                             currentGridNode,
                             neighbor,
@@ -108,37 +102,38 @@ namespace TileFramework.Core.Pathfinding
                     }
 
 
-                    if (!request.MovementRule.CanMoveDiagonal(
-                            grid,
-                            request.Occupancy,
-                            currentGridNode,
-                            neighbor))
-                    {
-                        continue;
-                    }
+                    PathNode neighborNode =
+                        GetNode(
+                            nodes,
+                            neighbor.Coordinate);
 
-                    PathNode neighborNode = GetNode(
-                        nodes,
-                        neighbor.Coordinate);
 
                     if (neighborNode.Closed)
                         continue;
 
+
                     float newCost =
                         current.G +
-                        request.MovementRule.GetCost(currentGridNode, neighbor);
-                    
+                        request.MovementRule.GetCost(
+                            currentGridNode,
+                            neighbor);
+
+
                     if (newCost >= neighborNode.G)
                         continue;
 
+
                     neighborNode.Parent = current;
+
                     neighborNode.G = newCost;
-                    neighborNode.H = HeuristicResolver.Calculate(
-                        request.Heuristic,
-                        neighbor.Coordinate,
-                        request.Goal
-                    );
-                    
+
+                    neighborNode.H =
+                        HeuristicResolver.Calculate(
+                            request.Heuristic,
+                            neighbor.Coordinate,
+                            request.Goal);
+
+
                     if (open.Contains(neighborNode))
                     {
                         open.TryUpdatePriority(
@@ -152,6 +147,7 @@ namespace TileFramework.Core.Pathfinding
                             neighborNode.F);
                     }
                 }
+                
             }
 
             return FailedPath();

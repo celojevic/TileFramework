@@ -7,6 +7,10 @@ namespace TileFramework.Core.Pathfinding
         IMovementRule<TNode>
         where TNode : IGridNode
     {
+        private const float DiagonalMultiplier =
+            1.41421356f;
+
+
         public bool CanTraverse(
             TNode from,
             TNode to,
@@ -20,6 +24,25 @@ namespace TileFramework.Core.Pathfinding
             TNode from,
             TNode to)
         {
+            int dx =
+                System.Math.Abs(
+                    to.Coordinate.X -
+                    from.Coordinate.X);
+
+            int dy =
+                System.Math.Abs(
+                    to.Coordinate.Y -
+                    from.Coordinate.Y);
+
+
+            if (dx == 1 &&
+                dy == 1)
+            {
+                return to.Cost *
+                       DiagonalMultiplier;
+            }
+
+
             return to.Cost;
         }
 

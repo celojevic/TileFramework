@@ -12,15 +12,14 @@ namespace TileFramework.Core.Pathfinding
 
         public TileCoordinate Goal { get; set; }
 
-        public HeuristicType Heuristic { get; set; }
+        public HeuristicType Heuristic { get; set; } = HeuristicType.Manhattan;
 
-        public IMovementRule<TNode> MovementRule { get; set; }
+        public IMovementRule<TNode> MovementRule { get; set; } = new DefaultMovementRule<TNode>();
 
-        public IOccupancyMap Occupancy { get; set; }
+        public IOccupancyMap Occupancy { get; set; } = new OccupancyMap();
 
-        public GridFootprint Footprint { get; set; } =
-            GridFootprint.OneByOne;
+        public GridFootprint Footprint { get; set; } = GridFootprint.OneByOne;
 
-        public IFootprintValidator<TNode> FootprintValidator { get; set; }
+        public IFootprintValidator<TNode> FootprintValidator { get; set; } = new GridFootprintValidator<TNode>();
     }
 }

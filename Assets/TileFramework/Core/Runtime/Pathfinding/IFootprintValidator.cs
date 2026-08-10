@@ -11,5 +11,12 @@ namespace TileFramework.Core.Pathfinding
             IOccupancyMap occupancy,
             TileCoordinate anchor,
             GridFootprint footprint);
+
+        bool CanMove(
+            IGrid<TNode> grid,
+            IOccupancyMap occupancy,
+            TileCoordinate from,
+            TileCoordinate to,
+            GridFootprint footprint);
     }
 }
