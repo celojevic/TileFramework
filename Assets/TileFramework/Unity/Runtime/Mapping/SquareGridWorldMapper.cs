@@ -1,4 +1,5 @@
-﻿using TileFramework.Core.Math;
+﻿using TileFramework.Core.Grid;
+using TileFramework.Core.Math;
 using UnityEngine;
 
 namespace TileFramework.Unity.Mapping
@@ -8,26 +9,53 @@ namespace TileFramework.Unity.Mapping
     {
         public GridMapperSettings Settings { get; }
 
+        private readonly IElevationMap _elevation;
+
+        private readonly float _elevationStep;
+
+
         public SquareGridWorldMapper(
             GridMapperSettings settings)
+            : this(
+                settings,
+                null,
+                1f)
+        {
+        }
+
+
+        public SquareGridWorldMapper(
+            GridMapperSettings settings,
+            IElevationMap elevation,
+            float elevationStep = 1f)
         {
             Settings = settings;
+            _elevation = elevation;
+            _elevationStep = elevationStep;
         }
+
 
         public Vector3 TileToWorld(
             TileCoordinate coordinate)
         {
-            return GetTileCenter(coordinate);
+            return GetTileCenter(
+                coordinate);
         }
+
 
         public Vector3 GetTileCenter(
             TileCoordinate coordinate)
         {
             float x =
-                coordinate.X * Settings.TileSize.x;
+                coordinate.X *
+                Settings.TileSize.x;
 
             float y =
-                coordinate.Y * Settings.TileSize.y;
+                coordinate.Y *
+                Settings.TileSize.y;
+
+            float elevation =
+                GetElevation(coordinate);
 
 
             if (Settings.CenterTiles)
@@ -44,26 +72,32 @@ namespace TileFramework.Unity.Mapping
                            new Vector3(
                                x,
                                y,
-                               0f);
-
+                               elevation);
 
                 default:
                     return Settings.Origin +
                            new Vector3(
                                x,
-                               0f,
+                               elevation,
                                y);
             }
         }
+
 
         public Vector3 GetTileCorner(
             TileCoordinate coordinate)
         {
             float x =
-                coordinate.X * Settings.TileSize.x;
+                coordinate.X *
+                Settings.TileSize.x;
 
             float y =
-                coordinate.Y * Settings.TileSize.y;
+                coordinate.Y *
+                Settings.TileSize.y;
+
+            float elevation =
+                GetElevation(coordinate);
+
 
             switch (Settings.Plane)
             {
@@ -72,22 +106,24 @@ namespace TileFramework.Unity.Mapping
                            new Vector3(
                                x,
                                y,
-                               0f);
+                               elevation);
 
                 default:
                     return Settings.Origin +
                            new Vector3(
                                x,
-                               0f,
+                               elevation,
                                y);
             }
         }
-        
+
+
         public TileCoordinate WorldToTile(
             Vector3 position)
         {
             Vector3 local =
-                position - Settings.Origin;
+                position -
+                Settings.Origin;
 
 
             float x;
@@ -100,7 +136,6 @@ namespace TileFramework.Unity.Mapping
                     x = local.x;
                     y = local.y;
                     break;
-
 
                 default:
                     x = local.x;
@@ -116,7 +151,17 @@ namespace TileFramework.Unity.Mapping
                 Mathf.FloorToInt(
                     y / Settings.TileSize.y));
         }
-        
-        
+
+
+        private float GetElevation(
+            TileCoordinate coordinate)
+        {
+            if (_elevation == null)
+                return 0f;
+
+            return _elevation.GetHeight(
+                       coordinate) *
+                   _elevationStep;
+        }
     }
 }

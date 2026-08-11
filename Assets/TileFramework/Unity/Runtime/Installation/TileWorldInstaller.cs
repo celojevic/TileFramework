@@ -17,7 +17,9 @@ namespace TileFramework.Unity
 
         [SerializeField]
         private TileWorld world;
-
+        
+        [SerializeField]
+        private ElevationMapAsset _elevationMap;
 
         [SerializeField]
         private int width = 10;
@@ -50,8 +52,24 @@ namespace TileFramework.Unity
                     _neighborMode);
 
 
-            DefaultMovementRule<GridNode> movementRule =
+            IMovementRule<GridNode> movementRule =
                 new DefaultMovementRule<GridNode>();
+
+
+            IElevationMap elevation =
+                null;
+
+            if (_elevationMap != null)
+            {
+                elevation =
+                    _elevationMap.CreateRuntime();
+
+                movementRule =
+                    new ElevationMovementRule<GridNode>(
+                        movementRule,
+                        elevation,
+                        new StepElevationMovementRule());
+            }
 
 
             AStarPathfinder<GridNode> pathfinder =
@@ -63,6 +81,7 @@ namespace TileFramework.Unity
 
             ITraversalMap traversal =
                 new TraversalMap();
+
 
             AStarPathService<GridNode> pathService =
                 new AStarPathService<GridNode>(
@@ -85,7 +104,8 @@ namespace TileFramework.Unity
                 pathService,
                 mapper,
                 occupancy,
-                traversal);
+                traversal,
+                elevation);
 
 
             _clickMover.Initialize(
@@ -93,7 +113,12 @@ namespace TileFramework.Unity
 
 
             Debug.Log(
-                "Installed tile world");
+                elevation != null
+                    ? "Installed elevated tile world"
+                    : "Installed flat tile world");
         }
+        
+        
     }
+    
 }

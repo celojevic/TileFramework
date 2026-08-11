@@ -1,8 +1,10 @@
-﻿using NUnit.Framework;
+﻿using System.Linq;
+using NUnit.Framework;
 using UnityEngine;
 
 using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
+using TileFramework.Core.Pathfinding;
 using TileFramework.Unity.Mapping;
 
 namespace TileFramework.Unity.Tests
@@ -242,5 +244,79 @@ namespace TileFramework.Unity.Tests
                 Object.DestroyImmediate(asset);
             }
         }
+        
+        [Test]
+        public void FlatWorld_WithoutElevation_AllowsNormalMovement()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3),
+                    NeighborMode.Orthogonal);
+
+            IMovementRule<GridNode> movementRule =
+                new DefaultMovementRule<GridNode>();
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    movementRule,
+                    new OccupancyMap(),
+                    new GridFootprintValidator<GridNode>(),
+                    new TraversalMap());
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(2, 0));
+
+            Assert.IsTrue(path.Success);
+        }
+        
+        [Test]
+        public void ElevatedWorld_RejectsTooHighStep()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3),
+                    NeighborMode.Orthogonal);
+
+            ElevationMap elevation =
+                new ElevationMap();
+
+            elevation.SetHeight(
+                new TileCoordinate(1, 0),
+                2);
+
+            IMovementRule<GridNode> movementRule =
+                new ElevationMovementRule<GridNode>(
+                    new DefaultMovementRule<GridNode>(),
+                    elevation,
+                    new StepElevationMovementRule());
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    movementRule,
+                    new OccupancyMap(),
+                    new GridFootprintValidator<GridNode>(),
+                    new TraversalMap());
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(2, 0));
+
+            Assert.IsTrue(path.Success);
+
+            Assert.IsFalse(
+                path.Nodes.Contains(
+                    new TileCoordinate(1, 0)));
+        }
+        
+        
     }
 }
