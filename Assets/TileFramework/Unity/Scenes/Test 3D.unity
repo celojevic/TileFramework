@@ -801,7 +801,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &1857654520
 Transform:
   m_ObjectHideFlags: 0
@@ -1160,8 +1160,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d63bb74d93a643dda94f2cd8918948d0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.TileAgent
-  _footprintWidth: 2
-  _footprintHeight: 2
+  _footprintWidth: 1
+  _footprintHeight: 1
 --- !u!4 &1929629145
 Transform:
   m_ObjectHideFlags: 0
