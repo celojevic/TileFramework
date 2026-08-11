@@ -57,7 +57,8 @@ namespace TileFramework.Unity.Tests
                 grid,
                 pathService,
                 null,
-                occupancy);
+                occupancy,
+                new TraversalMap());
 
 
             _agentObject =

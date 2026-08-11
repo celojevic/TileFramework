@@ -12,6 +12,12 @@ namespace TileFramework.Unity
     {
         public event Action InitializedEvent;
         
+        public IElevationMap Elevation
+        {
+            get;
+            private set;
+        }
+        
         public IGrid<GridNode> Grid
         {
             get;
@@ -48,14 +54,16 @@ namespace TileFramework.Unity
             IGrid<GridNode> grid,
             IPathService pathService,
             IGridWorldMapper mapper,
-            IOccupancyMap occupancy)
+            IOccupancyMap occupancy,
+            ITraversalMap traversal)
         {
             Initialize(
                 grid,
                 pathService,
                 mapper,
                 occupancy,
-                new TraversalMap());
+                traversal,
+                null);
         }
         
         public void Initialize(
@@ -63,13 +71,15 @@ namespace TileFramework.Unity
             IPathService pathService,
             IGridWorldMapper mapper,
             IOccupancyMap occupancy,
-            ITraversalMap traversal)
+            ITraversalMap traversal,
+            IElevationMap elevation)
         {
             Grid = grid;
             PathService = pathService;
             Mapper = mapper;
             Occupancy = occupancy;
             Traversal = traversal;
+            Elevation = elevation;
 
             Initialized = true;
             
