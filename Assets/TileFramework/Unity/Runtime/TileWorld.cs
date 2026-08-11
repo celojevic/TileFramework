@@ -21,6 +21,12 @@ namespace TileFramework.Unity
             private set;
         }
 
+        public ITraversalMap Traversal
+        {
+            get;
+            private set;
+        }
+
         public bool Initialized { get; private set; }
 
         public IPathService PathService
@@ -34,18 +40,33 @@ namespace TileFramework.Unity
             get;
             private set;
         }
-
-
+        
         public void Initialize(
             IGrid<GridNode> grid,
             IPathService pathService,
             IGridWorldMapper mapper,
             IOccupancyMap occupancy)
         {
+            Initialize(
+                grid,
+                pathService,
+                mapper,
+                occupancy,
+                new TraversalMap());
+        }
+        
+        public void Initialize(
+            IGrid<GridNode> grid,
+            IPathService pathService,
+            IGridWorldMapper mapper,
+            IOccupancyMap occupancy,
+            ITraversalMap traversal)
+        {
             Grid = grid;
             PathService = pathService;
             Mapper = mapper;
             Occupancy = occupancy;
+            Traversal = traversal;
 
             Initialized = true;
         }

@@ -13,9 +13,8 @@ namespace TileFramework.Unity
     {
         public NeighborMode NeighborMode =>
             _neighborMode;
-        
-        
-        
+
+
         [SerializeField]
         private TileWorld world;
 
@@ -23,15 +22,18 @@ namespace TileFramework.Unity
         [SerializeField]
         private int width = 10;
 
-        [SerializeField] private TileClickMover _clickMover;
-        
         [SerializeField]
         private int height = 10;
-        
-        [SerializeField] private GridMapperSettingsAsset _mapperSettings;
 
-        [SerializeField] private NeighborMode _neighborMode = NeighborMode.Orthogonal;
+        [SerializeField]
+        private TileClickMover _clickMover;
 
+        [SerializeField]
+        private GridMapperSettingsAsset _mapperSettings;
+
+        [SerializeField]
+        private NeighborMode _neighborMode =
+            NeighborMode.Orthogonal;
 
         [SerializeField]
         private HeuristicType heuristic =
@@ -44,10 +46,8 @@ namespace TileFramework.Unity
                 new SquareGrid(
                     new GridBounds(
                         width,
-                        height
-                    ),
-                    _neighborMode
-                );
+                        height),
+                    _neighborMode);
 
 
             DefaultMovementRule<GridNode> movementRule =
@@ -60,14 +60,20 @@ namespace TileFramework.Unity
 
             IOccupancyMap occupancy =
                 new OccupancyMap();
-            
+
+            ITraversalMap traversal =
+                new TraversalMap();
+
             AStarPathService<GridNode> pathService =
                 new AStarPathService<GridNode>(
                     grid,
                     pathfinder,
                     heuristic,
                     movementRule,
-                    occupancy);
+                    occupancy,
+                    new GridFootprintValidator<GridNode>(),
+                    traversal);
+
 
             SquareGridWorldMapper mapper =
                 new SquareGridWorldMapper(
@@ -78,12 +84,16 @@ namespace TileFramework.Unity
                 grid,
                 pathService,
                 mapper,
-                occupancy);
-            
+                occupancy,
+                traversal);
+
+
             _clickMover.Initialize(
                 world.Mapper);
-            
-            Debug.Log($"Installed tile world");
+
+
+            Debug.Log(
+                "Installed tile world");
         }
     }
 }
