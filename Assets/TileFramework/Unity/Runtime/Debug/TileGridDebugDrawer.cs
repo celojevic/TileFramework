@@ -63,6 +63,16 @@ namespace TileFramework.Unity.Debugging
         private TileAgent[] _agents;
         
         
+        [Header("Elevation")]
+        [SerializeField]
+        private bool _drawElevationTerrain = true;
+
+        [SerializeField]
+        private float _elevationStep = 1f;
+
+        [SerializeField]
+        private float _terrainGizmoHeight = 0.05f;
+        
         
         private void OnDrawGizmos()
         {
@@ -80,6 +90,121 @@ namespace TileFramework.Unity.Debugging
             
             if (_drawAgentFootprints)
                 DrawAgentFootprints(context);
+            
+            if (_drawElevationTerrain)
+            {
+                DrawElevationTerrain();
+            }
+        }
+        
+        private void DrawElevationTerrain()
+        {
+            if (_world == null ||
+                !_world.Initialized ||
+                _world.Mapper == null ||
+                _world.Elevation == null)
+            {
+                return;
+            }
+
+
+            if (_world.Mapper.Settings.Plane !=
+                GridPlane.XZ)
+            {
+                return;
+            }
+
+
+            GridBounds bounds =
+                _world.Grid.Bounds;
+
+
+            Vector2 tileSize =
+                _world.Mapper.Settings.TileSize;
+
+
+            for (int y = bounds.Min.Y;
+                 y <= bounds.Max.Y;
+                 y++)
+            {
+                for (int x = bounds.Min.X;
+                     x <= bounds.Max.X;
+                     x++)
+                {
+                    TileCoordinate coordinate =
+                        new TileCoordinate(
+                            x,
+                            y);
+
+
+                    int height =
+                        _world.Elevation.GetHeight(
+                            coordinate);
+
+
+                    float worldHeight =
+                        height * _elevationStep;
+
+
+                    DrawElevationTile(
+                        coordinate,
+                        worldHeight,
+                        tileSize);
+                }
+            }
+        }
+        
+        private void DrawElevationTile(
+            TileCoordinate coordinate,
+            float worldHeight,
+            Vector2 tileSize)
+        {
+            Vector3 center = _world.Mapper.GetTileCenter(coordinate);
+
+
+
+            Vector3 size =
+                new Vector3(
+                    tileSize.x,
+                    _terrainGizmoHeight,
+                    tileSize.y);
+
+
+            Gizmos.DrawWireCube(
+                center,
+                size);
+
+
+            if (worldHeight > 0f)
+            {
+                Vector3 basePosition =
+                    new Vector3(
+                        center.x,
+                        0f,
+                        center.z);
+
+                Vector3 columnCenter =
+                    new Vector3(
+                        center.x,
+                        worldHeight * 0.5f,
+                        center.z);
+
+
+                Vector3 columnSize =
+                    new Vector3(
+                        tileSize.x * 0.05f,
+                        worldHeight,
+                        tileSize.y * 0.05f);
+
+
+                Gizmos.DrawWireCube(
+                    columnCenter,
+                    columnSize);
+
+                Gizmos.DrawLine(
+                    basePosition,
+                    center);
+            }
         }
         
         private void DrawAgentFootprints(

@@ -9,6 +9,9 @@ namespace TileFramework.Unity.Installation
     {
         [SerializeField]
         private TileClickMover _clickMover;
+        
+        [SerializeField]
+        private Tile3DClickMover _clickMover3D;
 
         [SerializeField] private TileWorld _world;
 
@@ -16,8 +19,11 @@ namespace TileFramework.Unity.Installation
         {
             if (_world.Initialized)
             {
-                _clickMover.Initialize(
-                    _world.Mapper);
+                if (_clickMover != null)
+                    _clickMover.Initialize(_world.Mapper);
+                
+                if (_clickMover3D != null)
+                    _clickMover3D.Initialize(_world.Mapper);
             }
         }
     }

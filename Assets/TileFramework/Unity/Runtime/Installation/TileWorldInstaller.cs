@@ -27,8 +27,8 @@ namespace TileFramework.Unity
         [SerializeField]
         private int height = 10;
 
-        [SerializeField]
-        private TileClickMover _clickMover;
+        [SerializeField] private TileClickMover _clickMover;
+        [SerializeField] private Tile3DClickMover _clickMover3D;
 
         [SerializeField]
         private GridMapperSettingsAsset _mapperSettings;
@@ -60,14 +60,14 @@ namespace TileFramework.Unity
 
             if (_elevationMap != null)
             {
-                elevation =
-                    _elevationMap.CreateRuntime();
+                elevation = _elevationMap.CreateRuntime();
 
                 movementRule =
                     new ElevationMovementRule<GridNode>(
                         movementRule,
                         elevation,
-                        new StepElevationMovementRule());
+                        new StepElevationMovementRule()
+                    );
             }
 
 
@@ -108,8 +108,10 @@ namespace TileFramework.Unity
                 elevation);
 
 
-            _clickMover.Initialize(
-                world.Mapper);
+            if (_clickMover)
+                _clickMover.Initialize(world.Mapper);
+            if (_clickMover3D)
+                _clickMover3D.Initialize(world.Mapper);
 
 
             Debug.Log(

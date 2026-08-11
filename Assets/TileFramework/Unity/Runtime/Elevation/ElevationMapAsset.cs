@@ -102,6 +102,15 @@ namespace TileFramework.Unity.Mapping
                 _heights = resized;
             }
         }
+        
+        
+        private void OnValidate()
+        {
+            _width = Mathf.Max(1, _width);
+            _height = Mathf.Max(1, _height);
+
+            EnsureHeightArray();
+        }
 
 
         private sealed class RuntimeElevationMap :
