@@ -66,7 +66,7 @@ namespace TileFramework.Core.Tests.Grid
                     grid,
                     occupancy,
                     new TileCoordinate(1, 1),
-                    GridFootprint.TwoByTwo);
+                    GridFootprint.TwoByTwo,new TraversalMap());
 
 
             Assert.IsFalse(
@@ -105,6 +105,36 @@ namespace TileFramework.Core.Tests.Grid
             Assert.AreEqual(
                 new TileCoordinate(1, 1),
                 path.End);
+        }
+        
+        [Test]
+        public void TwoByTwo_CannotCrossBlockedBoundaryWithPartOfFootprint()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(4, 4),
+                    NeighborMode.Orthogonal);
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            traversal.Block(
+                new TileCoordinate(0, 0),
+                new TileCoordinate(1, 0));
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            bool result =
+                validator.CanMove(
+                    grid,
+                    null,
+                    traversal,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 0),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsFalse(result);
         }
         
         [Test]

@@ -48,7 +48,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                     grid,
                     occupancy,
                     new TileCoordinate(1, 1),
-                    GridFootprint.TwoByTwo);
+                    GridFootprint.TwoByTwo,null);
 
 
             Assert.IsTrue(result);
@@ -76,7 +76,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                     grid,
                     occupancy,
                     new TileCoordinate(1, 1),
-                    GridFootprint.TwoByTwo);
+                    GridFootprint.TwoByTwo,null);
 
 
             Assert.IsFalse(result);
@@ -105,7 +105,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                     grid,
                     occupancy,
                     new TileCoordinate(1, 1),
-                    GridFootprint.TwoByTwo);
+                    GridFootprint.TwoByTwo,null);
 
 
             Assert.IsFalse(result);
@@ -132,7 +132,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                     grid,
                     occupancy,
                     new TileCoordinate(1, 1),
-                    GridFootprint.TwoByTwo);
+                    GridFootprint.TwoByTwo,null);
 
 
             Assert.IsFalse(result);

@@ -93,7 +93,7 @@ namespace TileFramework.Core.Pathfinding
                     _grid,
                     _occupancy,
                     start,
-                    footprint))
+                    footprint,_traversalMap))
             {
                 return FailedPath();
             }
@@ -101,6 +101,7 @@ namespace TileFramework.Core.Pathfinding
             if (!_goalResolver.TryResolve(
                     _grid,
                     _occupancy,
+                    _traversalMap,
                     destination,
                     footprint,
                     _footprintValidator,

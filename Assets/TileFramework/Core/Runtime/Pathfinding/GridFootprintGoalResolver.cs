@@ -34,6 +34,7 @@ namespace TileFramework.Core.Pathfinding
         public bool TryResolve(
             IGrid<TNode> grid,
             IOccupancyMap occupancy,
+            ITraversalMap traversal,
             TileCoordinate destination,
             GridFootprint footprint,
             IFootprintValidator<TNode> validator,
@@ -50,7 +51,8 @@ namespace TileFramework.Core.Pathfinding
                         grid,
                         occupancy,
                         candidate,
-                        footprint))
+                        footprint,
+                        traversal))
                 {
                     continue;
                 }

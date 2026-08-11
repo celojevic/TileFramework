@@ -164,7 +164,6 @@ namespace TileFramework.Unity
 
             MovementSnapshot snapshot =
                 GetSnapshot();
-
             Path path =
                 _pathService.FindPath(
                     snapshot.CurrentTile,

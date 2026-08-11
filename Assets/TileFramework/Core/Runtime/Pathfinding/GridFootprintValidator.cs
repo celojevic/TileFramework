@@ -12,7 +12,8 @@ namespace TileFramework.Core.Pathfinding
             IGrid<TNode> grid,
             IOccupancyMap occupancy,
             TileCoordinate anchor,
-            GridFootprint footprint)
+            GridFootprint footprint,
+            ITraversalMap traversal)
         {
             for (int y = 0; y < footprint.Height; y++)
             {
@@ -37,6 +38,40 @@ namespace TileFramework.Core.Pathfinding
                         occupancy.IsOccupied(coordinate))
                     {
                         return false;
+                    }
+
+                    // Check the internal horizontal boundary.
+                    if (x > 0)
+                    {
+                        TileCoordinate left =
+                            new TileCoordinate(
+                                coordinate.X - 1,
+                                coordinate.Y);
+
+                        if (!CanTraverseBoundary(
+                                traversal,
+                                left,
+                                coordinate))
+                        {
+                            return false;
+                        }
+                    }
+
+                    // Check the internal vertical boundary.
+                    if (y > 0)
+                    {
+                        TileCoordinate below =
+                            new TileCoordinate(
+                                coordinate.X,
+                                coordinate.Y - 1);
+
+                        if (!CanTraverseBoundary(
+                                traversal,
+                                below,
+                                coordinate))
+                        {
+                            return false;
+                        }
                     }
                 }
             }
@@ -74,7 +109,8 @@ namespace TileFramework.Core.Pathfinding
                     grid,
                     occupancy,
                     to,
-                    footprint))
+                    footprint,
+                    traversal))
             {
                 return false;
             }
@@ -157,7 +193,7 @@ namespace TileFramework.Core.Pathfinding
                         grid,
                         occupancy,
                         horizontal,
-                        footprint))
+                        footprint,traversal))
                 {
                     return false;
                 }
@@ -166,7 +202,7 @@ namespace TileFramework.Core.Pathfinding
                         grid,
                         occupancy,
                         vertical,
-                        footprint))
+                        footprint,traversal))
                 {
                     return false;
                 }

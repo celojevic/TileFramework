@@ -4,7 +4,8 @@ using TileFramework.Core.Math;
 
 namespace TileFramework.Core.Pathfinding
 {
-    public sealed class AStarPathfinder<TNode> : IPathfinder<TNode>
+    public sealed class AStarPathfinder<TNode> : 
+        IPathfinder<TNode>
         where TNode : IGridNode
     {
         
@@ -25,7 +26,8 @@ namespace TileFramework.Core.Pathfinding
                         grid,
                         request.Occupancy,
                         request.Start,
-                        request.Footprint))
+                        request.Footprint,
+                        request.TraversalMap))
                 {
                     return FailedPath();
                 }
@@ -35,7 +37,8 @@ namespace TileFramework.Core.Pathfinding
                         grid,
                         request.Occupancy,
                         request.Goal,
-                        request.Footprint))
+                        request.Footprint,
+                        request.TraversalMap))
                 {
                     return FailedPath();
                 }

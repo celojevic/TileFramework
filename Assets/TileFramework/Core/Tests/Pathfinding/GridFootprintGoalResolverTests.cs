@@ -52,6 +52,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                 CreateResolver().TryResolve(
                     grid,
                     occupancy,
+                    new TraversalMap(),
                     new TileCoordinate(2, 2),
                     GridFootprint.OneByOne,
                     CreateValidator(),
@@ -78,6 +79,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                 CreateResolver().TryResolve(
                     grid,
                     occupancy,
+                    new TraversalMap(),
                     new TileCoordinate(2, 2),
                     GridFootprint.TwoByTwo,
                     CreateValidator(),
@@ -104,6 +106,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                 CreateResolver().TryResolve(
                     grid,
                     occupancy,
+                    new TraversalMap(),
                     new TileCoordinate(4, 2),
                     GridFootprint.TwoByTwo,
                     CreateValidator(),
@@ -130,6 +133,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                 CreateResolver().TryResolve(
                     grid,
                     occupancy,
+                    new TraversalMap(),
                     new TileCoordinate(2, 4),
                     GridFootprint.TwoByTwo,
                     CreateValidator(),
@@ -156,6 +160,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                 CreateResolver().TryResolve(
                     grid,
                     occupancy,
+                    new TraversalMap(),
                     new TileCoordinate(4, 4),
                     GridFootprint.TwoByTwo,
                     CreateValidator(),
@@ -194,6 +199,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                 CreateResolver().TryResolve(
                     grid,
                     occupancy,
+                    new TraversalMap(),
                     new TileCoordinate(2, 2),
                     GridFootprint.TwoByTwo,
                     CreateValidator(),
@@ -219,6 +225,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                 CreateResolver().TryResolve(
                     grid,
                     occupancy,
+                    new TraversalMap(),
                     new TileCoordinate(2, 2),
                     GridFootprint.TwoByTwo,
                     CreateValidator(),
