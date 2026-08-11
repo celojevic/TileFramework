@@ -1,11 +1,11 @@
 ﻿using NUnit.Framework;
-
 using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
 using TileFramework.Core.Pathfinding;
 
 namespace TileFramework.Core.Tests.Pathfinding
 {
+
     public sealed class GridFootprintValidatorTests
     {
         private static SquareGrid CreateGrid(
@@ -93,7 +93,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                 CreateOccupancy();
 
             grid.GetNode(
-                new TileCoordinate(2, 2))
+                    new TileCoordinate(2, 2))
                 .Walkable = false;
 
             GridFootprintValidator<GridNode> validator =
@@ -159,6 +159,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                 validator.CanMove(
                     grid,
                     occupancy,
+                    null,
                     new TileCoordinate(1, 1),
                     new TileCoordinate(2, 1),
                     GridFootprint.TwoByTwo);
@@ -188,6 +189,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                 validator.CanMove(
                     grid,
                     occupancy,
+                    null,
                     new TileCoordinate(1, 1),
                     new TileCoordinate(2, 2),
                     GridFootprint.TwoByTwo);
@@ -214,6 +216,7 @@ namespace TileFramework.Core.Tests.Pathfinding
                 validator.CanMove(
                     grid,
                     occupancy,
+                    null,
                     new TileCoordinate(1, 1),
                     new TileCoordinate(2, 2),
                     GridFootprint.TwoByTwo);
@@ -221,5 +224,147 @@ namespace TileFramework.Core.Tests.Pathfinding
 
             Assert.IsTrue(result);
         }
+
+
+        [Test]
+        public void CanMove_BlockedCardinalBoundary_ReturnsFalse()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3),
+                    NeighborMode.Orthogonal);
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            traversal.Block(
+                new TileCoordinate(0, 0),
+                new TileCoordinate(1, 0));
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            bool canMove =
+                validator.CanMove(
+                    grid,
+                    null,
+                    traversal,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 0),
+                    GridFootprint.OneByOne);
+
+            Assert.IsFalse(canMove);
+        }
+
+
+        [Test]
+        public void CanMove_OpenCardinalBoundary_ReturnsTrue()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3),
+                    NeighborMode.Orthogonal);
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            bool canMove =
+                validator.CanMove(
+                    grid,
+                    null,
+                    traversal,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 0),
+                    GridFootprint.OneByOne);
+
+            Assert.IsTrue(canMove);
+        }
+
+
+        [Test]
+        public void CanMove_BlockedBoundaryOnlyAffectsThatDirection()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3),
+                    NeighborMode.Orthogonal);
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            traversal.Block(
+                new TileCoordinate(0, 0),
+                new TileCoordinate(1, 0));
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            bool horizontal =
+                validator.CanMove(
+                    grid,
+                    null,
+                    traversal,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 0),
+                    GridFootprint.OneByOne);
+
+            bool vertical =
+                validator.CanMove(
+                    grid,
+                    null,
+                    traversal,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(0, 1),
+                    GridFootprint.OneByOne);
+
+            Assert.IsFalse(horizontal);
+            Assert.IsTrue(vertical);
+        }
+
+        [Test]
+        public void CanMove_BlockedBoundaryBlocksBothDirections()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3),
+                    NeighborMode.Orthogonal);
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            traversal.Block(
+                new TileCoordinate(0, 0),
+                new TileCoordinate(1, 0));
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            bool forward =
+                validator.CanMove(
+                    grid,
+                    null,
+                    traversal,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 0),
+                    GridFootprint.OneByOne);
+
+            bool reverse =
+                validator.CanMove(
+                    grid,
+                    null,
+                    traversal,
+                    new TileCoordinate(1, 0),
+                    new TileCoordinate(0, 0),
+                    GridFootprint.OneByOne);
+
+            Assert.IsFalse(forward);
+            Assert.IsFalse(reverse);
+        }
+        
+        
     }
+
 }

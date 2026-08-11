@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using System.Linq;
+using NUnit.Framework;
 using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
 using TileFramework.Core.Pathfinding;
@@ -243,6 +244,222 @@ namespace TileFramework.Core.Tests.Pathfinding
             CollectionAssert.DoesNotContain(
                 path.Nodes,
                 new TileCoordinate(1, 0));
+        }
+        
+        
+        private AStarPathService<GridNode> CreateService(
+            ITraversalMap traversalMap = null)
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5));
+
+            return new AStarPathService<GridNode>(
+                grid,
+                new AStarPathfinder<GridNode>(),
+                HeuristicType.Manhattan,
+                new DefaultMovementRule<GridNode>(),
+                null,
+                traversalMap);
+        }
+        
+        [Test]
+        public void FindPath_DoesNotCrossBlockedBoundary()
+        {
+            TraversalMap traversalMap =
+                new TraversalMap();
+
+            traversalMap.Block(
+                new TileCoordinate(1, 0),
+                new TileCoordinate(2, 0));
+
+            AStarPathService<GridNode> service =
+                CreateService(
+                    traversalMap);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 0));
+
+            Assert.IsTrue(
+                path.Success);
+
+            for (int i = 1; i < path.Nodes.Count; i++)
+            {
+                Assert.IsFalse(
+                    path.Nodes[i - 1] ==
+                    new TileCoordinate(1, 0) &&
+                    path.Nodes[i] ==
+                    new TileCoordinate(2, 0));
+
+                Assert.IsFalse(
+                    path.Nodes[i - 1] ==
+                    new TileCoordinate(2, 0) &&
+                    path.Nodes[i] ==
+                    new TileCoordinate(1, 0));
+            }
+        }
+        
+        [Test]
+        public void FindPath_BlockedBoundary_ForcesAlternateRoute()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3));
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            TileCoordinate blockedFrom =
+                new TileCoordinate(1, 0);
+
+            TileCoordinate blockedTo =
+                new TileCoordinate(1, 1);
+
+            traversal.Block(
+                blockedFrom,
+                blockedTo);
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    null,
+                    traversal);
+
+            Path path =
+                service.FindPath(
+                    blockedFrom,
+                    new TileCoordinate(1, 2));
+
+            Assert.IsTrue(
+                path.Success);
+
+            for (int i = 1; i < path.Nodes.Count; i++)
+            {
+                Assert.IsFalse(
+                    path.Nodes[i - 1] == blockedFrom &&
+                    path.Nodes[i] == blockedTo);
+
+                Assert.IsFalse(
+                    path.Nodes[i - 1] == blockedTo &&
+                    path.Nodes[i] == blockedFrom);
+            }
+        }
+        
+        [Test]
+        public void FindPath_BlockedBoundary_PreventsDirectMove()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3),
+                    NeighborMode.Orthogonal);
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            traversal.Block(
+                new TileCoordinate(0, 0),
+                new TileCoordinate(1, 0));
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    null,
+                    new GridFootprintValidator<GridNode>(),
+                    traversal);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 0));
+
+            Assert.IsTrue(path.Success);
+
+            Assert.Greater(
+                path.Length,
+                2);
+        }
+
+        [Test]
+        public void FindPath_BlockedBoundary_ForcesAlternateRoute_2()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3),
+                    NeighborMode.Orthogonal);
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            traversal.Block(
+                new TileCoordinate(0, 0),
+                new TileCoordinate(1, 0));
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    null,
+                    new GridFootprintValidator<GridNode>(),
+                    traversal);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 0));
+
+            Assert.IsTrue(path.Success);
+
+            Assert.AreEqual(
+                new TileCoordinate(0, 0),
+                path.Start);
+
+            Assert.AreEqual(
+                new TileCoordinate(1, 0),
+                path.End);
+
+            Assert.Greater(
+                path.Length,
+                2);
+        }
+        
+        [Test]
+        public void CanMove_TwoByTwo_BlockedBoundary_ReturnsFalse()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            traversal.Block(
+                new TileCoordinate(1, 1),
+                new TileCoordinate(2, 1));
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            bool canMove =
+                validator.CanMove(
+                    grid,
+                    null,
+                    traversal,
+                    new TileCoordinate(1, 1),
+                    new TileCoordinate(2, 1),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsFalse(canMove);
         }
         
         

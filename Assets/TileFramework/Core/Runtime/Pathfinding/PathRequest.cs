@@ -21,5 +21,7 @@ namespace TileFramework.Core.Pathfinding
         public GridFootprint Footprint { get; set; } = GridFootprint.OneByOne;
 
         public IFootprintValidator<TNode> FootprintValidator { get; set; } = new GridFootprintValidator<TNode>();
+        
+        public ITraversalMap TraversalMap { get; set; } = new TraversalMap();
     }
 }

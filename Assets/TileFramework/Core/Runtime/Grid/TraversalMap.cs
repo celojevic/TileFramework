@@ -68,14 +68,11 @@ namespace TileFramework.Core.Grid
                     "Traversal edges must connect adjacent tiles.");
             }
         }
-
-
         private readonly struct Edge :
             IEquatable<Edge>
         {
             private readonly TileCoordinate _a;
             private readonly TileCoordinate _b;
-
 
             public Edge(
                 TileCoordinate from,
@@ -93,7 +90,6 @@ namespace TileFramework.Core.Grid
                 }
             }
 
-
             public bool Equals(
                 Edge other)
             {
@@ -101,14 +97,12 @@ namespace TileFramework.Core.Grid
                        _b == other._b;
             }
 
-
             public override bool Equals(
                 object obj)
             {
                 return obj is Edge other &&
                        Equals(other);
             }
-
 
             public override int GetHashCode()
             {
@@ -118,7 +112,6 @@ namespace TileFramework.Core.Grid
                            _b.GetHashCode();
                 }
             }
-
 
             private static int Compare(
                 TileCoordinate a,
@@ -133,5 +126,8 @@ namespace TileFramework.Core.Grid
                 return a.Y.CompareTo(b.Y);
             }
         }
+        
+        
+        
     }
 }

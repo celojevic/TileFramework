@@ -15,6 +15,7 @@ namespace TileFramework.Core.Pathfinding
         bool CanMove(
             IGrid<TNode> grid,
             IOccupancyMap occupancy,
+            ITraversalMap traversal,
             TileCoordinate from,
             TileCoordinate to,
             GridFootprint footprint);

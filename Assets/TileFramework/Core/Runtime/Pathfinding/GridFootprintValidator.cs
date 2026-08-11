@@ -3,7 +3,7 @@ using TileFramework.Core.Math;
 
 namespace TileFramework.Core.Pathfinding
 {
-    
+
     public sealed class GridFootprintValidator<TNode> :
         IFootprintValidator<TNode>
         where TNode : IGridNode
@@ -44,10 +44,10 @@ namespace TileFramework.Core.Pathfinding
             return true;
         }
 
-
         public bool CanMove(
             IGrid<TNode> grid,
             IOccupancyMap occupancy,
+            ITraversalMap traversal,
             TileCoordinate from,
             TileCoordinate to,
             GridFootprint footprint)
@@ -58,16 +58,18 @@ namespace TileFramework.Core.Pathfinding
             int dy =
                 to.Y - from.Y;
 
-
-            // We only support one-tile transitions.
+            // Only allow one-tile transitions.
             if (dx < -1 || dx > 1 ||
                 dy < -1 || dy > 1)
             {
                 return false;
             }
 
+            // No movement.
+            if (dx == 0 && dy == 0)
+                return true;
 
-            // The destination footprint must fit.
+            // Destination footprint must fit.
             if (!CanOccupy(
                     grid,
                     occupancy,
@@ -77,56 +79,114 @@ namespace TileFramework.Core.Pathfinding
                 return false;
             }
 
+            /*
+             * Check every footprint tile's boundary crossing.
+             *
+             * For a cardinal move, every tile in the footprint
+             * crosses one boundary.
+             *
+             * For a diagonal move, each footprint tile must be
+             * able to make both component movements independently.
+             */
 
-            // Cardinal movement does not need diagonal
-            // corner validation.
-            if (dx == 0 || dy == 0)
-                return true;
-
-
-            // Diagonal movement.
-            //
-            // The entire footprint must be able to make
-            // both component movements independently.
-            //
-            // A -> horizontal
-            // A -> vertical
-            //
-            // If either transition is blocked, the diagonal
-            // transition is blocked as well.
-
-            TileCoordinate horizontal =
-                new TileCoordinate(
-                    from.X + dx,
-                    from.Y);
-
-            TileCoordinate vertical =
-                new TileCoordinate(
-                    from.X,
-                    from.Y + dy);
-
-
-            if (!CanOccupy(
-                    grid,
-                    occupancy,
-                    horizontal,
-                    footprint))
+            if (dx != 0)
             {
-                return false;
+                for (int y = 0; y < footprint.Height; y++)
+                {
+                    TileCoordinate fromTile =
+                        new TileCoordinate(
+                            from.X,
+                            from.Y + y);
+
+                    TileCoordinate toTile =
+                        new TileCoordinate(
+                            from.X + dx,
+                            from.Y + y);
+
+                    if (!CanTraverseBoundary(
+                            traversal,
+                            fromTile,
+                            toTile))
+                    {
+                        return false;
+                    }
+                }
             }
 
-
-            if (!CanOccupy(
-                    grid,
-                    occupancy,
-                    vertical,
-                    footprint))
+            if (dy != 0)
             {
-                return false;
+                for (int x = 0; x < footprint.Width; x++)
+                {
+                    TileCoordinate fromTile =
+                        new TileCoordinate(
+                            from.X + x,
+                            from.Y);
+
+                    TileCoordinate toTile =
+                        new TileCoordinate(
+                            from.X + x,
+                            from.Y + dy);
+
+                    if (!CanTraverseBoundary(
+                            traversal,
+                            fromTile,
+                            toTile))
+                    {
+                        return false;
+                    }
+                }
             }
 
+            /*
+             * For diagonal movement, both possible intermediate
+             * footprint positions must be valid.
+             */
+            if (dx != 0 && dy != 0)
+            {
+                TileCoordinate horizontal =
+                    new TileCoordinate(
+                        from.X + dx,
+                        from.Y);
+
+                TileCoordinate vertical =
+                    new TileCoordinate(
+                        from.X,
+                        from.Y + dy);
+
+                if (!CanOccupy(
+                        grid,
+                        occupancy,
+                        horizontal,
+                        footprint))
+                {
+                    return false;
+                }
+
+                if (!CanOccupy(
+                        grid,
+                        occupancy,
+                        vertical,
+                        footprint))
+                {
+                    return false;
+                }
+            }
 
             return true;
         }
+
+        private static bool CanTraverseBoundary(
+            ITraversalMap traversal,
+            TileCoordinate from,
+            TileCoordinate to)
+        {
+            if (traversal == null)
+                return true;
+
+            return traversal.CanTraverse(
+                from,
+                to);
+        }
     }
+
 }

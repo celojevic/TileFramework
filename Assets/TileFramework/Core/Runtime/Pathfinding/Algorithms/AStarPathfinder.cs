@@ -72,10 +72,12 @@ namespace TileFramework.Core.Pathfinding
                 
                 foreach (TNode neighbor in neighbors)
                 {
+                    
                     if (request.FootprintValidator != null &&
                         !request.FootprintValidator.CanMove(
                             grid,
                             request.Occupancy,
+                            request.TraversalMap,
                             current.Coordinate,
                             neighbor.Coordinate,
                             request.Footprint))
