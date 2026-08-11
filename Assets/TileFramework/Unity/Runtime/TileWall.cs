@@ -40,16 +40,34 @@ namespace TileFramework.Unity
                 _to.x,
                 _to.y);
 
-
         private void OnEnable()
         {
-            Register();
+            if (_world == null)
+                return;
+
+            _world.InitializedEvent += OnWorldInitialized;
+
+            if (_world.Initialized)
+            {
+                Register();
+            }
         }
 
 
         private void OnDisable()
         {
+            if (_world == null)
+                return;
+
+            _world.InitializedEvent -= OnWorldInitialized;
+
             Unregister();
+        }
+
+
+        private void OnWorldInitialized()
+        {
+            Register();
         }
 
 

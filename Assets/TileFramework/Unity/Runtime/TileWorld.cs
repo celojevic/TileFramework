@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 using TileFramework.Core.Grid;
 using TileFramework.Core.Movement;
@@ -9,6 +10,8 @@ namespace TileFramework.Unity
     public sealed partial class TileWorld :
         MonoBehaviour
     {
+        public event Action InitializedEvent;
+        
         public IGrid<GridNode> Grid
         {
             get;
@@ -69,6 +72,8 @@ namespace TileFramework.Unity
             Traversal = traversal;
 
             Initialized = true;
+            
+            InitializedEvent?.Invoke();
         }
     }
 }
