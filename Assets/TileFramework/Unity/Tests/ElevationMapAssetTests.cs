@@ -317,6 +317,96 @@ namespace TileFramework.Unity.Tests
                     new TileCoordinate(1, 0)));
         }
         
+        [Test]
+        public void FlatMapper_TileCenterHasZeroElevation()
+        {
+            GridMapperSettings settings =
+                CreateSettings();
+
+            SquareGridWorldMapper mapper =
+                new SquareGridWorldMapper(
+                    settings);
+
+            Vector3 position =
+                mapper.GetTileCenter(
+                    new TileCoordinate(2, 3));
+
+            Assert.AreEqual(
+                0f,
+                position.y,
+                0.0001f);
+        }
+        
+        [Test]
+        public void ElevatedMapper_RaisesTileOnWorldY()
+        {
+            GridMapperSettings settings =
+                CreateSettings();
+
+            ElevationMap elevation =
+                new ElevationMap();
+
+            elevation.SetHeight(
+                new TileCoordinate(2, 3),
+                4);
+
+            SquareGridWorldMapper mapper =
+                new SquareGridWorldMapper(
+                    settings,
+                    elevation,
+                    1f);
+
+            Vector3 position =
+                mapper.GetTileCenter(
+                    new TileCoordinate(2, 3));
+
+            Assert.AreEqual(
+                4f,
+                position.y,
+                0.0001f);
+        }
+        
+        [Test]
+        public void WorldToTile_IgnoresElevation()
+        {
+            GridMapperSettings settings =
+                CreateSettings();
+
+            ElevationMap elevation =
+                new ElevationMap();
+
+            elevation.SetHeight(
+                new TileCoordinate(2, 3),
+                10);
+
+            SquareGridWorldMapper mapper =
+                new SquareGridWorldMapper(
+                    settings,
+                    elevation);
+
+            Vector3 position =
+                mapper.GetTileCenter(
+                    new TileCoordinate(2, 3));
+
+            TileCoordinate result =
+                mapper.WorldToTile(
+                    position);
+
+            Assert.AreEqual(
+                new TileCoordinate(2, 3),
+                result);
+        }
+        
+        private static GridMapperSettings CreateSettings()
+        {
+            return new GridMapperSettings
+            {
+                Origin = Vector3.zero,
+                TileSize = Vector2.one,
+                CenterTiles = true,
+                Plane = GridPlane.XZ
+            };
+        }
         
     }
 }

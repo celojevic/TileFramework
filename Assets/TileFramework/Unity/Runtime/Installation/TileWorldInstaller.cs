@@ -56,8 +56,7 @@ namespace TileFramework.Unity
                 new DefaultMovementRule<GridNode>();
 
 
-            IElevationMap elevation =
-                null;
+            IElevationMap elevation = null;
 
             if (_elevationMap != null)
             {
@@ -96,7 +95,8 @@ namespace TileFramework.Unity
 
             SquareGridWorldMapper mapper =
                 new SquareGridWorldMapper(
-                    _mapperSettings.CreateRuntime());
+                    _mapperSettings.CreateRuntime(),
+                    elevation);
 
 
             world.Initialize(
