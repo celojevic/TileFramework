@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 632b7b1780984bf6b4847d48cddaf775, type: 3}
-  m_Name: New Grid Mapper Settings Asset
+  m_Name: XZ Grid Mapper Settings Asset
   m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.Mapping.GridMapperSettingsAsset
   Origin: {x: 0, y: 0, z: 0}
   TileSize: {x: 1, y: 1}
   CenterTiles: 1
-  Plane: 1
+  Plane: 0
