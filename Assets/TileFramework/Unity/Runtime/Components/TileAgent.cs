@@ -8,6 +8,7 @@ using TileFramework.Unity.Mapping;
 
 namespace TileFramework.Unity
 {
+
     /// <summary>
     /// Unity-facing facade for the movement framework.
     /// </summary>
@@ -15,36 +16,26 @@ namespace TileFramework.Unity
         MonoBehaviour,
         IMovementListener
     {
-        
         [SerializeField]
         private int _footprintWidth = 1;
 
         [SerializeField]
         private int _footprintHeight = 1;
-        
-        public GridFootprint Footprint
-        {
-            get
-            {
-                return new GridFootprint(
-                    _footprintWidth,
-                    _footprintHeight);
-            }
-        }
-        
+
+        /// <summary>
+        /// Gets the footprint configured for this agent.
+        /// </summary>
+        public GridFootprint Footprint => new(_footprintWidth, _footprintHeight);
+
         public event Action MovementStarted;
         public event Action MovementCompleted;
         public event Action MovementCancelled;
         public event Action MovementFailed;
         public event Action<TileCoordinate> TileChanged;
-        
+
         private IPathService _pathService;
 
-        public IMovementSimulation MovementSimulation
-        {
-            get;
-            private set;
-        }
+        public IMovementSimulation MovementSimulation { get; private set; }
 
         public MovementState State
         {
@@ -58,10 +49,7 @@ namespace TileFramework.Unity
 
         public bool IsMoving
         {
-            get
-            {
-                return State == MovementState.Moving;
-            }
+            get { return State == MovementState.Moving; }
         }
 
         public MovementSnapshot Snapshot
@@ -75,34 +63,22 @@ namespace TileFramework.Unity
 
         public TileCoordinate CurrentTile
         {
-            get
-            {
-                return Snapshot.CurrentTile;
-            }
+            get { return Snapshot.CurrentTile; }
         }
 
         public TileCoordinate FromTile
         {
-            get
-            {
-                return Snapshot.FromTile;
-            }
+            get { return Snapshot.FromTile; }
         }
 
         public TileCoordinate ToTile
         {
-            get
-            {
-                return Snapshot.ToTile;
-            }
+            get { return Snapshot.ToTile; }
         }
 
         public float Progress
         {
-            get
-            {
-                return Snapshot.Progress;
-            }
+            get { return Snapshot.Progress; }
         }
 
         public Path ActivePath
@@ -126,27 +102,20 @@ namespace TileFramework.Unity
                 return 0;
             }
         }
+
         public void Initialize(
             IMovementSimulation simulation,
             IPathService pathService)
         {
-            if (simulation == null)
-                throw new ArgumentNullException(nameof(simulation));
-
-            if (pathService == null)
-                throw new ArgumentNullException(nameof(pathService));
-
-
-            MovementSimulation = simulation;
-            _pathService = pathService;
-
+            MovementSimulation = simulation ?? throw new ArgumentNullException(nameof(simulation));
+            _pathService = pathService ?? throw new ArgumentNullException(nameof(pathService));
 
             if (simulation is IMovementListenerProvider provider)
             {
                 provider.AddListener(this);
             }
         }
-        
+
         public MovementResult MoveTo(
             TileCoordinate destination)
         {
@@ -189,7 +158,7 @@ namespace TileFramework.Unity
                     Path = path
                 });
         }
-        
+
         public void Initialize(IMovementSimulation simulation)
         {
             if (simulation == null)
@@ -280,13 +249,12 @@ namespace TileFramework.Unity
                 provider.RemoveListener(this);
             }
         }
-        
+
         private void OnValidate()
         {
             _footprintWidth = Mathf.Max(1, _footprintWidth);
             _footprintHeight = Mathf.Max(1, _footprintHeight);
         }
-        
-        
     }
+
 }

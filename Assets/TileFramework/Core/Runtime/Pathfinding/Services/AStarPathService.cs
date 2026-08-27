@@ -5,6 +5,14 @@ using TileFramework.Core.Movement;
 
 namespace TileFramework.Core.Pathfinding
 {
+    /// <summary>
+    /// Provides A* pathfinding over a configured grid and set of traversal rules.
+    /// </summary>
+    /// <remarks>
+    /// Requested destinations are interpreted as desired occupied tiles.
+    /// For footprints larger than one tile, the service may resolve the
+    /// requested destination to a nearby valid footprint anchor.
+    /// </remarks>
     public sealed class AStarPathService<TNode> :
         IPathService
         where TNode : IGridNode
@@ -83,7 +91,20 @@ namespace TileFramework.Core.Pathfinding
                 GridFootprint.OneByOne);
         }
         
-        
+        /// <summary>
+        /// Finds a path using the specified entity footprint.
+        /// </summary>
+        /// <param name="start">
+        /// Starting footprint anchor.
+        /// </param>
+        /// <param name="destination">
+        /// Desired destination tile. The destination does not necessarily need
+        /// to be the resulting footprint anchor when using a footprint larger
+        /// than one tile.
+        /// </param>
+        /// <param name="footprint">
+        /// Footprint occupied by the moving entity.
+        /// </param>
         public Path FindPath(
             TileCoordinate start,
             TileCoordinate destination,
