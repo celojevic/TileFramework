@@ -353,8 +353,7 @@ namespace TileFramework.Unity.Tests
             SquareGridWorldMapper mapper =
                 new SquareGridWorldMapper(
                     settings,
-                    elevation,
-                    1f);
+                    elevation);
 
             Vector3 position =
                 mapper.GetTileCenter(
@@ -404,7 +403,8 @@ namespace TileFramework.Unity.Tests
                 Origin = Vector3.zero,
                 TileSize = Vector2.one,
                 CenterTiles = true,
-                Plane = GridPlane.XZ
+                Plane = GridPlane.XZ,
+                ElevationStep = 1f
             };
         }
         

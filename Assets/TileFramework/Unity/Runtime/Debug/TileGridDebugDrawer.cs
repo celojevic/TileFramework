@@ -68,9 +68,6 @@ namespace TileFramework.Unity.Debugging
         private bool _drawElevationTerrain = true;
 
         [SerializeField]
-        private float _elevationStep = 1f;
-
-        [SerializeField]
         private float _terrainGizmoHeight = 0.05f;
         
         
@@ -119,8 +116,8 @@ namespace TileFramework.Unity.Debugging
                 _world.Grid.Bounds;
 
 
-            Vector2 tileSize =
-                _world.Mapper.Settings.TileSize;
+            Vector2 tileSize = _world.Mapper.Settings.TileSize;
+            float elevationStep = _world.Mapper.Settings.ElevationStep;
 
 
             for (int y = bounds.Min.Y;
@@ -142,8 +139,7 @@ namespace TileFramework.Unity.Debugging
                             coordinate);
 
 
-                    float worldHeight =
-                        height * _elevationStep;
+                    float worldHeight = height * elevationStep;
 
 
                     DrawElevationTile(

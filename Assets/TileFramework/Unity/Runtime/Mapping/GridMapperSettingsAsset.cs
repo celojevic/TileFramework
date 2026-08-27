@@ -15,6 +15,8 @@ namespace TileFramework.Unity.Mapping
 
         public GridPlane Plane = GridPlane.XZ;
 
+        public float ElevationStep = 1f;
+
 
         public GridMapperSettings CreateRuntime()
         {
@@ -23,7 +25,8 @@ namespace TileFramework.Unity.Mapping
                 Origin = Origin,
                 TileSize = TileSize,
                 CenterTiles = CenterTiles,
-                Plane = Plane
+                Plane = Plane,
+                ElevationStep = ElevationStep,
             };
         }
     }

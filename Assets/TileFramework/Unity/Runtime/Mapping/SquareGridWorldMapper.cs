@@ -11,27 +11,12 @@ namespace TileFramework.Unity.Mapping
 
         private readonly IElevationMap _elevation;
 
-        private readonly float _elevationStep;
-
-
-        public SquareGridWorldMapper(
-            GridMapperSettings settings)
-            : this(
-                settings,
-                null,
-                1f)
-        {
-        }
-
-
         public SquareGridWorldMapper(
             GridMapperSettings settings,
-            IElevationMap elevation,
-            float elevationStep = 1f)
+            IElevationMap elevation = null)
         {
             Settings = settings;
             _elevation = elevation;
-            _elevationStep = elevationStep;
         }
 
 
@@ -159,9 +144,7 @@ namespace TileFramework.Unity.Mapping
             if (_elevation == null)
                 return 0f;
 
-            return _elevation.GetHeight(
-                       coordinate) *
-                   _elevationStep;
+            return _elevation.GetHeight(coordinate) * Settings.ElevationStep;
         }
     }
 }

@@ -11,5 +11,7 @@ namespace TileFramework.Unity.Mapping
         public bool CenterTiles { get; set; } = true;
 
         public GridPlane Plane { get; set; } = GridPlane.XZ;
+        
+        public float ElevationStep { get; set; } = 1f;
     }
 }
