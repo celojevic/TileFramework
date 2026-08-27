@@ -7,8 +7,6 @@ namespace TileFramework.Core.Grid
     public sealed class TraversalMap :
         ITraversalMap
     {
-        public int Count =>
-            _blockedEdges.Count;
         
         private readonly HashSet<Edge> _blockedEdges =
             new HashSet<Edge>();

@@ -433,112 +433,6 @@ namespace TileFramework.Core.Pathfinding
             return true;
         }
 
-        private static bool CanSweepHorizontalIntermediate(
-            IGrid<TNode> grid,
-            IOccupancyMap occupancy,
-            TileCoordinate from,
-            TileCoordinate to,
-            GridFootprint footprint)
-        {
-            int dy =
-                to.Y - from.Y;
-
-            if (dy == 0)
-                return true;
-
-
-            /*
-             * Horizontal intermediate:
-             *
-             * from.X + dx
-             * from.Y
-             *
-             * Compared with the final position, the only
-             * additional row is the row on the opposite side
-             * of the vertical movement.
-             */
-            int row =
-                dy > 0
-                    ? from.Y
-                    : from.Y - 1;
-
-
-            for (int x = 0;
-                 x < footprint.Width;
-                 x++)
-            {
-                TileCoordinate coordinate =
-                    new TileCoordinate(
-                        to.X + x,
-                        row);
-
-
-                if (!IsValidTile(
-                        grid,
-                        occupancy,
-                        coordinate))
-                {
-                    return false;
-                }
-            }
-
-
-            return true;
-        }
-
-
-        private static bool CanSweepVerticalIntermediate(
-            IGrid<TNode> grid,
-            IOccupancyMap occupancy,
-            TileCoordinate from,
-            TileCoordinate to,
-            GridFootprint footprint)
-        {
-            int dx =
-                to.X - from.X;
-
-            if (dx == 0)
-                return true;
-
-
-            /*
-             * Vertical intermediate:
-             *
-             * from.X
-             * from.Y + dy
-             *
-             * Compared with the final position, the only
-             * additional column is the column on the opposite
-             * side of the horizontal movement.
-             */
-            int column =
-                dx > 0
-                    ? from.X
-                    : from.X - 1;
-
-
-            for (int y = 0;
-                 y < footprint.Height;
-                 y++)
-            {
-                TileCoordinate coordinate =
-                    new TileCoordinate(
-                        column,
-                        to.Y + y);
-
-
-                if (!IsValidTile(
-                        grid,
-                        occupancy,
-                        coordinate))
-                {
-                    return false;
-                }
-            }
-
-
-            return true;
-        }
 
 
         private static bool IsValidTile(
@@ -573,8 +467,7 @@ namespace TileFramework.Core.Pathfinding
             TileCoordinate from,
             TileCoordinate to)
         {
-            if (traversal == null ||
-                traversal.Count == 0)
+            if (traversal == null)
             {
                 return true;
             }

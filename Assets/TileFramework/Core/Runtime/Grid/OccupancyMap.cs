@@ -6,8 +6,6 @@ namespace TileFramework.Core.Grid
     public sealed class OccupancyMap :
         IOccupancyMap
     {
-        public int Count =>
-            _occupied.Count;
         
         private readonly HashSet<TileCoordinate> _occupied =
             new HashSet<TileCoordinate>();
