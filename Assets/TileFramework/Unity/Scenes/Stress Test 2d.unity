@@ -1509,8 +1509,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TileFramework.Unity.Tests::TileFramework.Unity.Tests.ProfilingTester
   _world: {fileID: 1865710548}
-  _iterations: 100
-  _footprint: {x: 1, y: 1}
+  _iterations: 10
+  _footprint: {x: 2, y: 2}
 --- !u!1 &2111218139
 GameObject:
   m_ObjectHideFlags: 0
