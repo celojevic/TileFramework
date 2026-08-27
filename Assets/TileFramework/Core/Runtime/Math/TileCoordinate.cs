@@ -77,7 +77,15 @@ namespace TileFramework.Core.Math
 
         public override int GetHashCode()
         {
-            return HashCode.Combine(X, Y, Z);
+            unchecked
+            {
+                int hash = X;
+
+                hash = (hash * 397) ^ Y;
+                hash = (hash * 397) ^ Z;
+
+                return hash;
+            }
         }
         
         public override string ToString()
