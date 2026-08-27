@@ -6,6 +6,7 @@ using TileFramework.Core.Math;
 
 namespace TileFramework.Core.Tests.Grid
 {
+
     public class SquareGridTests
     {
         private SquareGrid _grid;
@@ -18,16 +19,13 @@ namespace TileFramework.Core.Tests.Grid
                 Assert.NotNull(_grid.GetNode(coordinate));
             }
         }
-        
+
         [Test]
         public void GetNode_OutsideBounds_Throws()
         {
-            Assert.Throws<System.ArgumentOutOfRangeException>(() =>
-            {
-                _grid.GetNode(new TileCoordinate(100, 100));
-            });
+            Assert.Throws<System.ArgumentOutOfRangeException>(() => { _grid.GetNode(new TileCoordinate(100, 100)); });
         }
-        
+
         [Test]
         public void Neighbors_DoNotContainDiagonals()
         {
@@ -42,7 +40,7 @@ namespace TileFramework.Core.Tests.Grid
             Assert.IsFalse(coordinates.Contains(new TileCoordinate(4, 6)));
             Assert.IsFalse(coordinates.Contains(new TileCoordinate(6, 4)));
         }
-        
+
         [SetUp]
         public void Setup()
         {
@@ -162,5 +160,44 @@ namespace TileFramework.Core.Tests.Grid
 
             Assert.AreEqual(4, coordinates.Count);
         }
+
+        [Test]
+        public void SingleTileGrid_ContainsOnlyOneTile()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(1, 1));
+
+            Assert.IsTrue(
+                grid.Contains(
+                    new TileCoordinate(0, 0)));
+
+            Assert.IsFalse(
+                grid.Contains(
+                    new TileCoordinate(1, 0)));
+
+            Assert.IsFalse(
+                grid.Contains(
+                    new TileCoordinate(0, 1)));
+        }
+        
+        [Test]
+        public void ZeroWidthGrid_Throws()
+        {
+            Assert.Throws<System.ArgumentOutOfRangeException>(
+                () =>
+                    new GridBounds(0, 5));
+        }
+
+
+        [Test]
+        public void ZeroHeightGrid_Throws()
+        {
+            Assert.Throws<System.ArgumentOutOfRangeException>(
+                () =>
+                    new GridBounds(5, 0));
+        }
+        
     }
+
 }

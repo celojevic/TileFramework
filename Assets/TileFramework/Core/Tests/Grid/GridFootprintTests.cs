@@ -40,7 +40,7 @@ namespace TileFramework.Core.Tests.Grid
             Assert.IsTrue(
                 path.Success);
         }
-        
+
         [Test]
         public void TwoByTwo_CannotOccupyBlockedTile()
         {
@@ -66,13 +66,13 @@ namespace TileFramework.Core.Tests.Grid
                     grid,
                     occupancy,
                     new TileCoordinate(1, 1),
-                    GridFootprint.TwoByTwo,new TraversalMap());
+                    GridFootprint.TwoByTwo, new TraversalMap());
 
 
             Assert.IsFalse(
                 canOccupy);
         }
-        
+
         [Test]
         public void TwoByTwo_DestinationOutsideFootprintBounds_ResolvesToClosestValidAnchor()
         {
@@ -106,7 +106,7 @@ namespace TileFramework.Core.Tests.Grid
                 new TileCoordinate(1, 1),
                 path.End);
         }
-        
+
         [Test]
         public void TwoByTwo_CannotCrossBlockedBoundaryWithPartOfFootprint()
         {
@@ -136,7 +136,7 @@ namespace TileFramework.Core.Tests.Grid
 
             Assert.IsFalse(result);
         }
-        
+
         [Test]
         public void TwoByTwo_CannotPassThroughOneTileOpening()
         {
@@ -181,7 +181,7 @@ namespace TileFramework.Core.Tests.Grid
             Assert.IsFalse(
                 path.Success);
         }
-        
+
         [Test]
         public void TwoByTwo_FailsWhenStartDoesNotFit()
         {
@@ -248,7 +248,94 @@ namespace TileFramework.Core.Tests.Grid
                 path.End);
         }
         
+        [Test]
+        public void OneByN_FootprintIsValid()
+        {
+            GridFootprint footprint =
+                new GridFootprint(1, 5);
+
+            Assert.AreEqual(1, footprint.Width);
+            Assert.AreEqual(5, footprint.Height);
+        }
+
+
+        [Test]
+        public void NByOne_FootprintIsValid()
+        {
+            GridFootprint footprint =
+                new GridFootprint(5, 1);
+
+            Assert.AreEqual(5, footprint.Width);
+            Assert.AreEqual(1, footprint.Height);
+        }
+
+
+        [Test]
+        public void ZeroWidth_Throws()
+        {
+            Assert.Throws<System.ArgumentOutOfRangeException>(
+                () =>
+                    new GridFootprint(0, 2));
+        }
+
+
+        [Test]
+        public void ZeroHeight_Throws()
+        {
+            Assert.Throws<System.ArgumentOutOfRangeException>(
+                () =>
+                    new GridFootprint(2, 0));
+        }
+
+
+        [Test]
+        public void NegativeWidth_Throws()
+        {
+            Assert.Throws<System.ArgumentOutOfRangeException>(
+                () =>
+                    new GridFootprint(-1, 2));
+        }
+
+
+        [Test]
+        public void NegativeHeight_Throws()
+        {
+            Assert.Throws<System.ArgumentOutOfRangeException>(
+                () =>
+                    new GridFootprint(2, -1));
+        }
         
+        [Test]
+        public void Equality_Works()
+        {
+            Assert.AreEqual(
+                new GridFootprint(2, 3),
+                new GridFootprint(2, 3));
+        }
+
+
+        [Test]
+        public void Inequality_Works()
+        {
+            Assert.AreNotEqual(
+                new GridFootprint(2, 3),
+                new GridFootprint(3, 2));
+        }
+
+
+        [Test]
+        public void HashCode_MatchesForEqualFootprints()
+        {
+            GridFootprint a =
+                new GridFootprint(2, 3);
+
+            GridFootprint b =
+                new GridFootprint(2, 3);
+
+            Assert.AreEqual(
+                a.GetHashCode(),
+                b.GetHashCode());
+        }
         
     }
 

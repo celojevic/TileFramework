@@ -60,6 +60,17 @@ namespace TileFramework.Core.Math
                 TileCoordinate.Zero,
                 new TileCoordinate(width, height, 1))
         {
+            if (width <= 0)
+            {
+                throw new System.ArgumentOutOfRangeException(
+                    nameof(width));
+            }
+
+            if (height <= 0)
+            {
+                throw new System.ArgumentOutOfRangeException(
+                    nameof(height));
+            }
         }
 
         public GridBounds(int width, int height, int depth)

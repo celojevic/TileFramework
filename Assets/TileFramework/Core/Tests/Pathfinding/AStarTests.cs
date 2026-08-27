@@ -462,6 +462,308 @@ namespace TileFramework.Core.Tests.Pathfinding
             Assert.IsFalse(canMove);
         }
         
+        [Test]
+        public void StartEqualsGoal_ReturnsSingleNodePath()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(2, 2),
+                    new TileCoordinate(2, 2));
+
+            Path path =
+                new AStarPathfinder<GridNode>()
+                    .FindPath(request);
+
+            Assert.IsTrue(path.Success);
+
+            Assert.AreEqual(
+                1,
+                path.Length);
+
+            Assert.AreEqual(
+                new TileCoordinate(2, 2),
+                path.Nodes[0]);
+        }
+        
+        [Test]
+        public void OccupiedStart_ReturnsFailedPath()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            TileCoordinate start =
+                new TileCoordinate(0, 0);
+
+            occupancy.TryOccupy(start);
+
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    grid,
+                    start,
+                    new TileCoordinate(4, 0),
+                    occupancy);
+
+            Path path =
+                new AStarPathfinder<GridNode>()
+                    .FindPath(request);
+
+            Assert.IsFalse(path.Success);
+        }
+        
+        [Test]
+        public void OccupiedGoal_ReturnsFailedPath()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            TileCoordinate goal =
+                new TileCoordinate(4, 0);
+
+            occupancy.TryOccupy(goal);
+
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(0, 0),
+                    goal,
+                    occupancy);
+
+            Path path =
+                new AStarPathfinder<GridNode>()
+                    .FindPath(request);
+
+            Assert.IsFalse(path.Success);
+        }
+        
+        [Test]
+        public void OneByTwo_Footprint_CanMove()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(2, 0),
+                    occupancy);
+
+            request.Footprint =
+                new GridFootprint(1, 2);
+
+            Path path =
+                new AStarPathfinder<GridNode>()
+                    .FindPath(request);
+
+            Assert.IsTrue(path.Success);
+        }
+        
+        [Test]
+        public void ThreeByThree_Footprint_FitsOnLargeEnoughGrid()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            Assert.IsTrue(
+                validator.CanOccupy(
+                    grid,
+                    occupancy,
+                    new TileCoordinate(1, 1),
+                    new GridFootprint(3, 3),
+                    null));
+        }
+        
+        [Test]
+        public void ThreeByThree_Footprint_FailsAtBoundary()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            Assert.IsFalse(
+                validator.CanOccupy(
+                    grid,
+                    occupancy,
+                    new TileCoordinate(3, 3),
+                    new GridFootprint(3, 3),
+                    null));
+        }
+        
+        [Test]
+        public void OccupiedTileAndBlockedBoundary_BothPreventMovement()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            occupancy.TryOccupy(
+                new TileCoordinate(1, 0));
+
+            traversal.Block(
+                new TileCoordinate(0, 0),
+                new TileCoordinate(0, 1));
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            Assert.IsFalse(
+                validator.CanMove(
+                    grid,
+                    occupancy,
+                    traversal,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 0),
+                    GridFootprint.OneByOne));
+        }
+        
+        [Test]
+        public void TwoByTwo_FailsWhenInternalWallSplitsFootprint()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            traversal.Block(
+                new TileCoordinate(1, 1),
+                new TileCoordinate(2, 1));
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            Assert.IsFalse(
+                validator.CanOccupy(
+                    grid,
+                    occupancy,
+                    new TileCoordinate(1, 1),
+                    GridFootprint.TwoByTwo,
+                    traversal));
+        }
+        
+        [Test]
+        public void TwoByTwo_CanUseUniformElevation()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            ElevationMap elevation =
+                new ElevationMap();
+
+            IMovementRule<GridNode> movementRule =
+                new ElevationMovementRule<GridNode>(
+                    new DefaultMovementRule<GridNode>(),
+                    elevation,
+                    new StepElevationMovementRule());
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    movementRule,
+                    occupancy,
+                    new GridFootprintValidator<GridNode>(),
+                    new TraversalMap());
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(1, 1),
+                    new TileCoordinate(2, 2),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsTrue(path.Success);
+        }
+        
+        private static void AssertPathIsValid(
+            Path path,
+            TileCoordinate start,
+            TileCoordinate goal)
+        {
+            Assert.IsTrue(path.Success);
+            Assert.Greater(path.Nodes.Count, 0);
+
+            Assert.AreEqual(
+                start,
+                path.Start);
+
+            Assert.AreEqual(
+                goal,
+                path.End);
+
+            for (int i = 1; i < path.Nodes.Count; i++)
+            {
+                int dx =
+                    System.Math.Abs(
+                        path.Nodes[i].X -
+                        path.Nodes[i - 1].X);
+
+                int dy =
+                    System.Math.Abs(
+                        path.Nodes[i].Y -
+                        path.Nodes[i - 1].Y);
+
+                Assert.LessOrEqual(dx, 1);
+                Assert.LessOrEqual(dy, 1);
+
+                Assert.IsFalse(
+                    dx == 0 &&
+                    dy == 0);
+            }
+        }
         
     }
 }

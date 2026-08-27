@@ -154,5 +154,78 @@ namespace TileFramework.Core.Tests
             Assert.IsTrue(a.IsDiagonalTo(new TileCoordinate(4, 4)));
             Assert.IsFalse(a.IsDiagonalTo(new TileCoordinate(5, 6)));
         }
+        
+        [Test]
+        public void NegativeCoordinates_Work()
+        {
+            TileCoordinate coordinate =
+                new TileCoordinate(-5, -3);
+
+            Assert.AreEqual(
+                -5,
+                coordinate.X);
+
+            Assert.AreEqual(
+                -3,
+                coordinate.Y);
+        }
+
+
+        [Test]
+        public void Equality_WorksForNegativeCoordinates()
+        {
+            TileCoordinate a =
+                new TileCoordinate(-5, -3);
+
+            TileCoordinate b =
+                new TileCoordinate(-5, -3);
+
+            Assert.AreEqual(a, b);
+        }
+
+
+        [Test]
+        public void HashCode_MatchesForNegativeCoordinates()
+        {
+            TileCoordinate a =
+                new TileCoordinate(-5, -3);
+
+            TileCoordinate b =
+                new TileCoordinate(-5, -3);
+
+            Assert.AreEqual(
+                a.GetHashCode(),
+                b.GetHashCode());
+        }
+
+
+        [Test]
+        public void ManhattanDistance_WorksWithNegativeCoordinates()
+        {
+            TileCoordinate a =
+                new TileCoordinate(-2, -3);
+
+            TileCoordinate b =
+                new TileCoordinate(4, 5);
+
+            Assert.AreEqual(
+                14,
+                a.ManhattanDistance(b));
+        }
+
+
+        [Test]
+        public void DistanceSquared_WorksWithNegativeCoordinates()
+        {
+            TileCoordinate a =
+                new TileCoordinate(-2, -3);
+
+            TileCoordinate b =
+                new TileCoordinate(4, 5);
+
+            Assert.AreEqual(
+                100,
+                a.SqrDistance(b));
+        }
     }
 }
