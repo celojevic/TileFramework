@@ -1031,6 +1031,100 @@ namespace TileFramework.Core.Tests.Pathfinding
                 node,
                 queue.Peek());
         }
+
+        #region Perf and alloc hardening
+
+        [Test]
+        public void FindPath_LargeGrid_RepeatedSearchesRemainSuccessful()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(100, 100),
+                    NeighborMode.EightWay);
+
+            AStarPathfinder<GridNode> pathfinder =
+                new AStarPathfinder<GridNode>();
+
+            var start = new TileCoordinate(0, 0);
+            var goal = new TileCoordinate(99, 99);
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    grid,
+                    start,
+                    goal);
+
+            for (int i = 0; i < 100; i++)
+            {
+                Path path =
+                    pathfinder.FindPath(
+                        request);
+
+                Assert.IsTrue(
+                    path.Success);
+                
+                AssertPathIsValid(path, start, goal);
+            }
+        }
+        
+        [Test]
+        public void FindPath_TwoByTwo_LargeGrid_RepeatedSearchesRemainSuccessful()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(100, 100),
+                    NeighborMode.EightWay);
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Octile,
+                    new DefaultMovementRule<GridNode>(),
+                    new OccupancyMap(),
+                    new GridFootprintValidator<GridNode>(),
+                    new TraversalMap());
+
+            var start = new TileCoordinate(0, 0);
+            var goal = new TileCoordinate(98, 98);
+            
+            for (int i = 0; i < 100; i++)
+            {
+                Path path =
+                    service.FindPath(
+                        start,
+                        goal,
+                        GridFootprint.TwoByTwo);
+
+                Assert.IsTrue(
+                    path.Success);
+                
+                AssertPathIsValid(path, start, goal);
+            }
+        }
+        
+        private static void AssertFootprintContains(
+            TileCoordinate anchor,
+            TileCoordinate destination,
+            GridFootprint footprint)
+        {
+            Assert.GreaterOrEqual(
+                destination.X,
+                anchor.X);
+
+            Assert.Less(
+                destination.X,
+                anchor.X + footprint.Width);
+
+            Assert.GreaterOrEqual(
+                destination.Y,
+                anchor.Y);
+
+            Assert.Less(
+                destination.Y,
+                anchor.Y + footprint.Height);
+        }
+
+        #endregion
         
     }
 }
