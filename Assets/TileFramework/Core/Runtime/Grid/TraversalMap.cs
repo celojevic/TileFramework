@@ -71,34 +71,48 @@ namespace TileFramework.Core.Grid
                     "Traversal edges must connect adjacent tiles.");
             }
         }
+        
         private readonly struct Edge :
             IEquatable<Edge>
         {
-            private readonly TileCoordinate _a;
-            private readonly TileCoordinate _b;
+            private readonly int _x1;
+            private readonly int _y1;
+            private readonly int _x2;
+            private readonly int _y2;
+
 
             public Edge(
                 TileCoordinate from,
                 TileCoordinate to)
             {
-                if (Compare(from, to) <= 0)
+                if (from.X < to.X ||
+                    (from.X == to.X &&
+                     from.Y <= to.Y))
                 {
-                    _a = from;
-                    _b = to;
+                    _x1 = from.X;
+                    _y1 = from.Y;
+                    _x2 = to.X;
+                    _y2 = to.Y;
                 }
                 else
                 {
-                    _a = to;
-                    _b = from;
+                    _x1 = to.X;
+                    _y1 = to.Y;
+                    _x2 = from.X;
+                    _y2 = from.Y;
                 }
             }
+
 
             public bool Equals(
                 Edge other)
             {
-                return _a == other._a &&
-                       _b == other._b;
+                return _x1 == other._x1 &&
+                       _y1 == other._y1 &&
+                       _x2 == other._x2 &&
+                       _y2 == other._y2;
             }
+
 
             public override bool Equals(
                 object obj)
@@ -107,26 +121,20 @@ namespace TileFramework.Core.Grid
                        Equals(other);
             }
 
+
             public override int GetHashCode()
             {
                 unchecked
                 {
-                    return (_a.GetHashCode() * 397) ^
-                           _b.GetHashCode();
+                    int hash = 17;
+
+                    hash = hash * 31 + _x1;
+                    hash = hash * 31 + _y1;
+                    hash = hash * 31 + _x2;
+                    hash = hash * 31 + _y2;
+
+                    return hash;
                 }
-            }
-
-            private static int Compare(
-                TileCoordinate a,
-                TileCoordinate b)
-            {
-                int x =
-                    a.X.CompareTo(b.X);
-
-                if (x != 0)
-                    return x;
-
-                return a.Y.CompareTo(b.Y);
             }
         }
         
