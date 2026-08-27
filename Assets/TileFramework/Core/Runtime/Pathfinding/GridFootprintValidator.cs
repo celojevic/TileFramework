@@ -29,222 +29,7 @@ namespace TileFramework.Core.Pathfinding
                 anchor,
                 footprint);
         }
-
-        private static bool CanTraverseCardinalMove(
-            IGrid<TNode> grid,
-            IOccupancyMap occupancy,
-            ITraversalMap traversal,
-            TileCoordinate from,
-            int dx,
-            int dy,
-            GridFootprint footprint)
-        {
-            if (dx != 0)
-            {
-                int enteringX =
-                    dx > 0
-                        ? from.X + footprint.Width
-                        : from.X - 1;
-
-                int boundaryX =
-                    dx > 0
-                        ? from.X + footprint.Width - 1
-                        : from.X;
-
-                for (int y = 0;
-                     y < footprint.Height;
-                     y++)
-                {
-                    TileCoordinate entering =
-                        new TileCoordinate(
-                            enteringX,
-                            from.Y + y);
-
-                    if (!IsValidTile(
-                            grid,
-                            occupancy,
-                            entering))
-                    {
-                        return false;
-                    }
-
-                    if (!CanTraverseBoundary(
-                            traversal,
-                            new TileCoordinate(
-                                boundaryX,
-                                from.Y + y),
-                            entering))
-                    {
-                        return false;
-                    }
-                }
-            }
-
-
-            if (dy != 0)
-            {
-                int enteringY =
-                    dy > 0
-                        ? from.Y + footprint.Height
-                        : from.Y - 1;
-
-                int boundaryY =
-                    dy > 0
-                        ? from.Y + footprint.Height - 1
-                        : from.Y;
-
-                for (int x = 0;
-                     x < footprint.Width;
-                     x++)
-                {
-                    TileCoordinate entering =
-                        new TileCoordinate(
-                            from.X + x,
-                            enteringY);
-
-                    if (!IsValidTile(
-                            grid,
-                            occupancy,
-                            entering))
-                    {
-                        return false;
-                    }
-
-                    if (!CanTraverseBoundary(
-                            traversal,
-                            new TileCoordinate(
-                                from.X + x,
-                                boundaryY),
-                            entering))
-                    {
-                        return false;
-                    }
-                }
-            }
-
-            return true;
-        }
-
-        private static bool CanMoveOneByOne(
-            IGrid<TNode> grid,
-            IOccupancyMap occupancy,
-            ITraversalMap traversal,
-            TileCoordinate from,
-            TileCoordinate to)
-        {
-            int dx =
-                to.X - from.X;
-
-            int dy =
-                to.Y - from.Y;
-
-
-            if (dx < -1 || dx > 1 ||
-                dy < -1 || dy > 1)
-            {
-                return false;
-            }
-
-
-            if (dx == 0 && dy == 0)
-                return true;
-
-
-            if (!CanEnterTile(
-                    grid,
-                    occupancy,
-                    to))
-            {
-                return false;
-            }
-
-
-            if (!CanTraverseBoundary(
-                    traversal,
-                    from,
-                    to))
-            {
-                return false;
-            }
-
-
-            if (dx != 0 && dy != 0)
-            {
-                TileCoordinate horizontal =
-                    new TileCoordinate(
-                        from.X + dx,
-                        from.Y);
-
-                TileCoordinate vertical =
-                    new TileCoordinate(
-                        from.X,
-                        from.Y + dy);
-
-
-                if (!CanEnterTile(
-                        grid,
-                        occupancy,
-                        horizontal))
-                {
-                    return false;
-                }
-
-
-                if (!CanEnterTile(
-                        grid,
-                        occupancy,
-                        vertical))
-                {
-                    return false;
-                }
-
-
-                if (!CanTraverseBoundary(
-                        traversal,
-                        from,
-                        horizontal))
-                {
-                    return false;
-                }
-
-
-                if (!CanTraverseBoundary(
-                        traversal,
-                        from,
-                        vertical))
-                {
-                    return false;
-                }
-            }
-
-
-            return true;
-        }
         
-        private static bool CanEnterTile(
-            IGrid<TNode> grid,
-            IOccupancyMap occupancy,
-            TileCoordinate coordinate)
-        {
-            if (!grid.TryGetNode(
-                    coordinate,
-                    out TNode node))
-            {
-                return false;
-            }
-
-            if (!node.Walkable)
-                return false;
-
-            if (occupancy != null &&
-                occupancy.Count > 0 &&
-                occupancy.IsOccupied(coordinate))
-            {
-                return false;
-            }
-
-            return true;
-        }
 
         public bool CanMove(
             IGrid<TNode> grid,
@@ -304,26 +89,82 @@ namespace TileFramework.Core.Pathfinding
 
             if (dx != 0 && dy != 0)
             {
-                if (!CanSweepHorizontalIntermediate(
+                if (!CanDiagonalCorner(
                         grid,
                         occupancy,
+                        traversal,
                         from,
                         to,
                         footprint))
                 {
                     return false;
                 }
+            }
 
 
-                if (!CanSweepVerticalIntermediate(
-                        grid,
-                        occupancy,
-                        from,
-                        to,
-                        footprint))
-                {
-                    return false;
-                }
+            return true;
+        }
+        
+        private static bool CanDiagonalCorner(
+            IGrid<TNode> grid,
+            IOccupancyMap occupancy,
+            ITraversalMap traversal,
+            TileCoordinate from,
+            TileCoordinate to,
+            GridFootprint footprint)
+        {
+            int dx =
+                to.X - from.X;
+
+            int dy =
+                to.Y - from.Y;
+
+
+            int cornerX =
+                dx > 0
+                    ? from.X + footprint.Width
+                    : from.X - 1;
+
+            int cornerY =
+                dy > 0
+                    ? from.Y + footprint.Height
+                    : from.Y - 1;
+
+
+            TileCoordinate corner =
+                new TileCoordinate(
+                    cornerX,
+                    cornerY);
+
+
+            if (!IsValidTile(
+                    grid,
+                    occupancy,
+                    corner))
+            {
+                return false;
+            }
+
+
+            if (!CanTraverseBoundary(
+                    traversal,
+                    new TileCoordinate(
+                        cornerX - dx,
+                        cornerY),
+                    corner))
+            {
+                return false;
+            }
+
+
+            if (!CanTraverseBoundary(
+                    traversal,
+                    new TileCoordinate(
+                        cornerX,
+                        cornerY - dy),
+                    corner))
+            {
+                return false;
             }
 
 
