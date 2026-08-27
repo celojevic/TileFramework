@@ -70,7 +70,7 @@ namespace TileFramework.Core.Pathfinding
 
                 TNode currentGridNode = grid.GetNode(current.Coordinate);
 
-                IReadOnlyList<TNode> neighbors = grid.GetNeighbors(current.Coordinate);
+                IReadOnlyList<TNode> neighbors = grid.GetNeighbors(currentGridNode);
                
                 
                 foreach (TNode neighbor in neighbors)

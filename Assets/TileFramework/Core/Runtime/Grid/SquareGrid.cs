@@ -29,6 +29,7 @@ namespace TileFramework.Core.Grid
         };
 
         private readonly GridNode[,] _nodes;
+        private readonly TileCoordinate[] _offsets;
         
         private readonly List<GridNode> _neighbors =
             new(8);
@@ -56,6 +57,11 @@ namespace TileFramework.Core.Grid
 
                 _nodes[x, y] = new GridNode(coordinate);
             }
+            
+            _offsets =
+                _neighborMode == NeighborMode.EightWay
+                    ? EightWayOffsets
+                    : OrthogonalOffsets;
         }
 
         public bool Contains(TileCoordinate coordinate)
@@ -93,23 +99,34 @@ namespace TileFramework.Core.Grid
         {
             _neighbors.Clear();
 
-            TileCoordinate[] offsets =
-                _neighborMode == NeighborMode.EightWay
-                    ? EightWayOffsets
-                    : OrthogonalOffsets;
+            TileCoordinate coordinate =
+                node.Coordinate;
 
-            foreach (TileCoordinate offset in offsets)
+            for (int i = 0;
+                 i < _offsets.Length;
+                 i++)
             {
                 TileCoordinate neighborCoordinate =
-                    node.Coordinate + offset;
+                    coordinate + _offsets[i];
 
-                if (TryGetNode(
-                        neighborCoordinate,
-                        out GridNode neighbor))
+                int x =
+                    neighborCoordinate.X -
+                    Bounds.Min.X;
+
+                int y =
+                    neighborCoordinate.Y -
+                    Bounds.Min.Y;
+
+                if (x < 0 ||
+                    x >= Width ||
+                    y < 0 ||
+                    y >= Height)
                 {
-                    _neighbors.Add(
-                        neighbor);
+                    continue;
                 }
+
+                _neighbors.Add(
+                    _nodes[x, y]);
             }
 
             return _neighbors;

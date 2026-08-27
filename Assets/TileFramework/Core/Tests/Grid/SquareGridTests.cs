@@ -1,4 +1,5 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using TileFramework.Core.Grid;
@@ -196,6 +197,40 @@ namespace TileFramework.Core.Tests.Grid
             Assert.Throws<System.ArgumentOutOfRangeException>(
                 () =>
                     new GridBounds(5, 0));
+        }
+        
+        [Test]
+        public void GetNeighbors_CenterEightWay_ReturnsEightNeighbors()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.EightWay);
+
+            IReadOnlyList<GridNode> neighbors =
+                grid.GetNeighbors(
+                    new TileCoordinate(2, 2));
+
+            Assert.AreEqual(
+                8,
+                neighbors.Count);
+        }
+        
+        [Test]
+        public void GetNeighbors_CornerEightWay_ReturnsThreeNeighbors()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.EightWay);
+
+            IReadOnlyList<GridNode> neighbors =
+                grid.GetNeighbors(
+                    new TileCoordinate(0, 0));
+
+            Assert.AreEqual(
+                3,
+                neighbors.Count);
         }
         
     }

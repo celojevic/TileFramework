@@ -13,7 +13,9 @@ namespace TileFramework.Core.Grid
 
         bool TryGetNode(TileCoordinate coordinate, out TNode node);
 
-        IReadOnlyList<TNode> GetNeighbors(TileCoordinate coordinate);
+        IReadOnlyList<TNode> GetNeighbors(IGridNode node);
+        IReadOnlyList<GridNode> GetNeighbors(TileCoordinate coordinate);
+
         
         bool Contains(TileCoordinate coordinate);
     }

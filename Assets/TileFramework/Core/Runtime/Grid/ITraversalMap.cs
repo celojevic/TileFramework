@@ -11,6 +11,8 @@ namespace TileFramework.Core.Grid
     /// </remarks>
     public interface ITraversalMap
     {
+        int Count { get; }
+        
         /// <summary>
         /// Determines whether traversal between two adjacent tiles
         /// is allowed.

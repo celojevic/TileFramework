@@ -125,6 +125,126 @@ namespace TileFramework.Core.Pathfinding
             return true;
         }
 
+        private static bool CanMoveOneByOne(
+            IGrid<TNode> grid,
+            IOccupancyMap occupancy,
+            ITraversalMap traversal,
+            TileCoordinate from,
+            TileCoordinate to)
+        {
+            int dx =
+                to.X - from.X;
+
+            int dy =
+                to.Y - from.Y;
+
+
+            if (dx < -1 || dx > 1 ||
+                dy < -1 || dy > 1)
+            {
+                return false;
+            }
+
+
+            if (dx == 0 && dy == 0)
+                return true;
+
+
+            if (!CanEnterTile(
+                    grid,
+                    occupancy,
+                    to))
+            {
+                return false;
+            }
+
+
+            if (!CanTraverseBoundary(
+                    traversal,
+                    from,
+                    to))
+            {
+                return false;
+            }
+
+
+            if (dx != 0 && dy != 0)
+            {
+                TileCoordinate horizontal =
+                    new TileCoordinate(
+                        from.X + dx,
+                        from.Y);
+
+                TileCoordinate vertical =
+                    new TileCoordinate(
+                        from.X,
+                        from.Y + dy);
+
+
+                if (!CanEnterTile(
+                        grid,
+                        occupancy,
+                        horizontal))
+                {
+                    return false;
+                }
+
+
+                if (!CanEnterTile(
+                        grid,
+                        occupancy,
+                        vertical))
+                {
+                    return false;
+                }
+
+
+                if (!CanTraverseBoundary(
+                        traversal,
+                        from,
+                        horizontal))
+                {
+                    return false;
+                }
+
+
+                if (!CanTraverseBoundary(
+                        traversal,
+                        from,
+                        vertical))
+                {
+                    return false;
+                }
+            }
+
+
+            return true;
+        }
+        
+        private static bool CanEnterTile(
+            IGrid<TNode> grid,
+            IOccupancyMap occupancy,
+            TileCoordinate coordinate)
+        {
+            if (!grid.TryGetNode(
+                    coordinate,
+                    out TNode node))
+            {
+                return false;
+            }
+
+            if (!node.Walkable)
+                return false;
+
+            if (occupancy != null &&
+                occupancy.Count > 0 &&
+                occupancy.IsOccupied(coordinate))
+            {
+                return false;
+            }
+
+            return true;
+        }
 
         public bool CanMove(
             IGrid<TNode> grid,
@@ -134,6 +254,17 @@ namespace TileFramework.Core.Pathfinding
             TileCoordinate to,
             GridFootprint footprint)
         {
+            if (footprint.Width == 1 &&
+                footprint.Height == 1)
+            {
+                return CanMoveOneByOne(
+                    grid,
+                    occupancy,
+                    traversal,
+                    from,
+                    to);
+            }
+            
             int dx =
                 to.X - from.X;
 
@@ -531,14 +662,16 @@ namespace TileFramework.Core.Pathfinding
             return true;
         }
 
-
         private static bool CanTraverseBoundary(
             ITraversalMap traversal,
             TileCoordinate from,
             TileCoordinate to)
         {
-            if (traversal == null)
+            if (traversal == null ||
+                traversal.Count == 0)
+            {
                 return true;
+            }
 
             return traversal.CanTraverse(
                 from,

@@ -4,6 +4,8 @@ namespace TileFramework.Core.Grid
 {
     public interface IOccupancyMap
     {
+        int Count { get; }
+        
         bool IsOccupied(
             TileCoordinate coordinate);
 
