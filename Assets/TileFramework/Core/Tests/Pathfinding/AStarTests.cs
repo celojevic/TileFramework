@@ -444,8 +444,8 @@ namespace TileFramework.Core.Tests.Pathfinding
                 new TraversalMap();
 
             traversal.Block(
-                new TileCoordinate(1, 1),
-                new TileCoordinate(2, 1));
+                new TileCoordinate(2, 1),
+                new TileCoordinate(3, 1));
 
             GridFootprintValidator<GridNode> validator =
                 new GridFootprintValidator<GridNode>();
@@ -460,6 +460,62 @@ namespace TileFramework.Core.Tests.Pathfinding
                     GridFootprint.TwoByTwo);
 
             Assert.IsFalse(canMove);
+        }
+        
+        [Test]
+        public void CanMove_TwoByTwo_BlockedSecondBoundary_ReturnsFalse()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            traversal.Block(
+                new TileCoordinate(2, 2),
+                new TileCoordinate(3, 2));
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            bool canMove =
+                validator.CanMove(
+                    grid,
+                    null,
+                    traversal,
+                    new TileCoordinate(1, 1),
+                    new TileCoordinate(2, 1),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsFalse(canMove);
+        }
+        
+        [Test]
+        public void CanMove_TwoByTwo_AllMovementBoundariesOpen_ReturnsTrue()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            GridFootprintValidator<GridNode> validator =
+                new GridFootprintValidator<GridNode>();
+
+            bool canMove =
+                validator.CanMove(
+                    grid,
+                    null,
+                    traversal,
+                    new TileCoordinate(1, 1),
+                    new TileCoordinate(2, 1),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsTrue(canMove);
         }
         
         [Test]

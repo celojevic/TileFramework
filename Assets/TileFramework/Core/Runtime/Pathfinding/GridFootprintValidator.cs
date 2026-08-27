@@ -15,14 +15,222 @@ namespace TileFramework.Core.Pathfinding
             GridFootprint footprint,
             ITraversalMap traversal)
         {
-            for (int y = 0; y < footprint.Height; y++)
+            if (!CanOccupyTiles(
+                    grid,
+                    occupancy,
+                    anchor,
+                    footprint))
             {
-                for (int x = 0; x < footprint.Width; x++)
+                return false;
+            }
+
+            return CanOccupyInternalBoundaries(
+                traversal,
+                anchor,
+                footprint);
+        }
+
+        private static bool CanTraverseCardinalMove(
+            IGrid<TNode> grid,
+            IOccupancyMap occupancy,
+            ITraversalMap traversal,
+            TileCoordinate from,
+            int dx,
+            int dy,
+            GridFootprint footprint)
+        {
+            if (dx != 0)
+            {
+                int enteringX =
+                    dx > 0
+                        ? from.X + footprint.Width
+                        : from.X - 1;
+
+                int boundaryX =
+                    dx > 0
+                        ? from.X + footprint.Width - 1
+                        : from.X;
+
+                for (int y = 0;
+                     y < footprint.Height;
+                     y++)
+                {
+                    TileCoordinate entering =
+                        new TileCoordinate(
+                            enteringX,
+                            from.Y + y);
+
+                    if (!IsValidTile(
+                            grid,
+                            occupancy,
+                            entering))
+                    {
+                        return false;
+                    }
+
+                    if (!CanTraverseBoundary(
+                            traversal,
+                            new TileCoordinate(
+                                boundaryX,
+                                from.Y + y),
+                            entering))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+
+            if (dy != 0)
+            {
+                int enteringY =
+                    dy > 0
+                        ? from.Y + footprint.Height
+                        : from.Y - 1;
+
+                int boundaryY =
+                    dy > 0
+                        ? from.Y + footprint.Height - 1
+                        : from.Y;
+
+                for (int x = 0;
+                     x < footprint.Width;
+                     x++)
+                {
+                    TileCoordinate entering =
+                        new TileCoordinate(
+                            from.X + x,
+                            enteringY);
+
+                    if (!IsValidTile(
+                            grid,
+                            occupancy,
+                            entering))
+                    {
+                        return false;
+                    }
+
+                    if (!CanTraverseBoundary(
+                            traversal,
+                            new TileCoordinate(
+                                from.X + x,
+                                boundaryY),
+                            entering))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
+        }
+
+
+        public bool CanMove(
+            IGrid<TNode> grid,
+            IOccupancyMap occupancy,
+            ITraversalMap traversal,
+            TileCoordinate from,
+            TileCoordinate to,
+            GridFootprint footprint)
+        {
+            int dx =
+                to.X - from.X;
+
+            int dy =
+                to.Y - from.Y;
+
+
+            // Only allow one-tile transitions.
+            if (dx < -1 || dx > 1 ||
+                dy < -1 || dy > 1)
+            {
+                return false;
+            }
+
+
+            // No movement.
+            if (dx == 0 && dy == 0)
+                return true;
+
+            if (!CanTraverseCardinalMove(
+                    grid,
+                    occupancy,
+                    traversal,
+                    from,
+                    dx,
+                    dy,
+                    footprint))
+            {
+                return false;
+            }
+
+
+            // Cardinal movement is complete.
+            if (dx == 0 || dy == 0)
+                return true;
+
+
+            /*
+             * Diagonal movement:
+             *
+             * The destination checks above already validate the
+             * newly entered tiles and the movement boundaries.
+             *
+             * We only need to ensure that the two cardinal
+             * intermediate footprint positions are internally valid.
+             */
+            TileCoordinate horizontal =
+                new TileCoordinate(
+                    from.X + dx,
+                    from.Y);
+
+            TileCoordinate vertical =
+                new TileCoordinate(
+                    from.X,
+                    from.Y + dy);
+
+
+            if (!CanOccupyInternalBoundaries(
+                    traversal,
+                    horizontal,
+                    footprint))
+            {
+                return false;
+            }
+
+
+            if (!CanOccupyInternalBoundaries(
+                    traversal,
+                    vertical,
+                    footprint))
+            {
+                return false;
+            }
+
+
+            return true;
+        }
+
+        private static bool CanOccupyTiles(
+            IGrid<TNode> grid,
+            IOccupancyMap occupancy,
+            TileCoordinate anchor,
+            GridFootprint footprint)
+        {
+            for (int y = 0;
+                 y < footprint.Height;
+                 y++)
+            {
+                for (int x = 0;
+                     x < footprint.Width;
+                     x++)
                 {
                     TileCoordinate coordinate =
                         new TileCoordinate(
                             anchor.X + x,
                             anchor.Y + y);
+
 
                     if (!grid.TryGetNode(
                             coordinate,
@@ -31,16 +239,48 @@ namespace TileFramework.Core.Pathfinding
                         return false;
                     }
 
+
                     if (!node.Walkable)
                         return false;
 
+
                     if (occupancy != null &&
-                        occupancy.IsOccupied(coordinate))
+                        occupancy.IsOccupied(
+                            coordinate))
                     {
                         return false;
                     }
+                }
+            }
 
-                    // Check the internal horizontal boundary.
+
+            return true;
+        }
+
+
+        private static bool CanOccupyInternalBoundaries(
+            ITraversalMap traversal,
+            TileCoordinate anchor,
+            GridFootprint footprint)
+        {
+            if (traversal == null)
+                return true;
+
+
+            for (int y = 0;
+                 y < footprint.Height;
+                 y++)
+            {
+                for (int x = 0;
+                     x < footprint.Width;
+                     x++)
+                {
+                    TileCoordinate coordinate =
+                        new TileCoordinate(
+                            anchor.X + x,
+                            anchor.Y + y);
+
+
                     if (x > 0)
                     {
                         TileCoordinate left =
@@ -57,7 +297,7 @@ namespace TileFramework.Core.Pathfinding
                         }
                     }
 
-                    // Check the internal vertical boundary.
+
                     if (y > 0)
                     {
                         TileCoordinate below =
@@ -76,58 +316,33 @@ namespace TileFramework.Core.Pathfinding
                 }
             }
 
+
             return true;
         }
 
-        public bool CanMove(
-            IGrid<TNode> grid,
-            IOccupancyMap occupancy,
+
+        private static bool CanCrossMovementBoundaries(
             ITraversalMap traversal,
             TileCoordinate from,
             TileCoordinate to,
             GridFootprint footprint)
         {
+            if (traversal == null)
+                return true;
+
+
             int dx =
                 to.X - from.X;
 
             int dy =
                 to.Y - from.Y;
 
-            // Only allow one-tile transitions.
-            if (dx < -1 || dx > 1 ||
-                dy < -1 || dy > 1)
-            {
-                return false;
-            }
-
-            // No movement.
-            if (dx == 0 && dy == 0)
-                return true;
-
-            // Destination footprint must fit.
-            if (!CanOccupy(
-                    grid,
-                    occupancy,
-                    to,
-                    footprint,
-                    traversal))
-            {
-                return false;
-            }
-
-            /*
-             * Check every footprint tile's boundary crossing.
-             *
-             * For a cardinal move, every tile in the footprint
-             * crosses one boundary.
-             *
-             * For a diagonal move, each footprint tile must be
-             * able to make both component movements independently.
-             */
 
             if (dx != 0)
             {
-                for (int y = 0; y < footprint.Height; y++)
+                for (int y = 0;
+                     y < footprint.Height;
+                     y++)
                 {
                     TileCoordinate fromTile =
                         new TileCoordinate(
@@ -149,9 +364,12 @@ namespace TileFramework.Core.Pathfinding
                 }
             }
 
+
             if (dy != 0)
             {
-                for (int x = 0; x < footprint.Width; x++)
+                for (int x = 0;
+                     x < footprint.Width;
+                     x++)
                 {
                     TileCoordinate fromTile =
                         new TileCoordinate(
@@ -173,43 +391,146 @@ namespace TileFramework.Core.Pathfinding
                 }
             }
 
+
+            return true;
+        }
+
+
+        private static bool CanSweepHorizontalIntermediate(
+            IGrid<TNode> grid,
+            IOccupancyMap occupancy,
+            TileCoordinate from,
+            TileCoordinate to,
+            GridFootprint footprint)
+        {
+            int dy =
+                to.Y - from.Y;
+
+            if (dy == 0)
+                return true;
+
+
             /*
-             * For diagonal movement, both possible intermediate
-             * footprint positions must be valid.
+             * Horizontal intermediate:
+             *
+             * from.X + dx
+             * from.Y
+             *
+             * Compared with the final position, the only
+             * additional row is the row on the opposite side
+             * of the vertical movement.
              */
-            if (dx != 0 && dy != 0)
+            int row =
+                dy > 0
+                    ? from.Y
+                    : from.Y - 1;
+
+
+            for (int x = 0;
+                 x < footprint.Width;
+                 x++)
             {
-                TileCoordinate horizontal =
+                TileCoordinate coordinate =
                     new TileCoordinate(
-                        from.X + dx,
-                        from.Y);
+                        to.X + x,
+                        row);
 
-                TileCoordinate vertical =
-                    new TileCoordinate(
-                        from.X,
-                        from.Y + dy);
 
-                if (!CanOccupy(
+                if (!IsValidTile(
                         grid,
                         occupancy,
-                        horizontal,
-                        footprint,traversal))
-                {
-                    return false;
-                }
-
-                if (!CanOccupy(
-                        grid,
-                        occupancy,
-                        vertical,
-                        footprint,traversal))
+                        coordinate))
                 {
                     return false;
                 }
             }
 
+
             return true;
         }
+
+
+        private static bool CanSweepVerticalIntermediate(
+            IGrid<TNode> grid,
+            IOccupancyMap occupancy,
+            TileCoordinate from,
+            TileCoordinate to,
+            GridFootprint footprint)
+        {
+            int dx =
+                to.X - from.X;
+
+            if (dx == 0)
+                return true;
+
+
+            /*
+             * Vertical intermediate:
+             *
+             * from.X
+             * from.Y + dy
+             *
+             * Compared with the final position, the only
+             * additional column is the column on the opposite
+             * side of the horizontal movement.
+             */
+            int column =
+                dx > 0
+                    ? from.X
+                    : from.X - 1;
+
+
+            for (int y = 0;
+                 y < footprint.Height;
+                 y++)
+            {
+                TileCoordinate coordinate =
+                    new TileCoordinate(
+                        column,
+                        to.Y + y);
+
+
+                if (!IsValidTile(
+                        grid,
+                        occupancy,
+                        coordinate))
+                {
+                    return false;
+                }
+            }
+
+
+            return true;
+        }
+
+
+        private static bool IsValidTile(
+            IGrid<TNode> grid,
+            IOccupancyMap occupancy,
+            TileCoordinate coordinate)
+        {
+            if (!grid.TryGetNode(
+                    coordinate,
+                    out TNode node))
+            {
+                return false;
+            }
+
+
+            if (!node.Walkable)
+                return false;
+
+
+            if (occupancy != null &&
+                occupancy.IsOccupied(coordinate))
+            {
+                return false;
+            }
+
+
+            return true;
+        }
+
 
         private static bool CanTraverseBoundary(
             ITraversalMap traversal,

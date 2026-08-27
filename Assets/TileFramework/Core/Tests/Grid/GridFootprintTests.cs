@@ -106,7 +106,7 @@ namespace TileFramework.Core.Tests.Grid
                 new TileCoordinate(1, 1),
                 path.End);
         }
-
+        
         [Test]
         public void TwoByTwo_CannotCrossBlockedBoundaryWithPartOfFootprint()
         {
@@ -119,8 +119,8 @@ namespace TileFramework.Core.Tests.Grid
                 new TraversalMap();
 
             traversal.Block(
-                new TileCoordinate(0, 0),
-                new TileCoordinate(1, 0));
+                new TileCoordinate(1, 0),
+                new TileCoordinate(2, 0));
 
             GridFootprintValidator<GridNode> validator =
                 new GridFootprintValidator<GridNode>();

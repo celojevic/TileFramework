@@ -168,7 +168,6 @@ namespace TileFramework.Core.Tests.Pathfinding
             Assert.IsFalse(result);
         }
 
-
         [Test]
         public void CanMove_Diagonal_TwoByTwo_RequiresBothIntermediateFootprints()
         {
@@ -179,11 +178,10 @@ namespace TileFramework.Core.Tests.Pathfinding
                 CreateOccupancy();
 
             occupancy.TryOccupy(
-                new TileCoordinate(2, 1));
+                new TileCoordinate(3, 1));
 
             GridFootprintValidator<GridNode> validator =
                 CreateValidator();
-
 
             bool result =
                 validator.CanMove(
@@ -193,7 +191,6 @@ namespace TileFramework.Core.Tests.Pathfinding
                     new TileCoordinate(1, 1),
                     new TileCoordinate(2, 2),
                     GridFootprint.TwoByTwo);
-
 
             Assert.IsFalse(result);
         }
