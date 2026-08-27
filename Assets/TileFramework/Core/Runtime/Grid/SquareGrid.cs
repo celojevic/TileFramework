@@ -35,6 +35,10 @@ namespace TileFramework.Core.Grid
             new(8);
 
         public GridBounds Bounds { get; }
+        private readonly int _minX;
+        private readonly int _minY;
+        private readonly int _maxX;
+        private readonly int _maxY;
 
         public int Width => Bounds.Width;
 
@@ -42,31 +46,46 @@ namespace TileFramework.Core.Grid
         
         private readonly NeighborMode _neighborMode;
 
-        public SquareGrid(GridBounds bounds,
+        public SquareGrid(
+            GridBounds bounds,
             NeighborMode neighborMode = NeighborMode.Orthogonal)
         {
             Bounds = bounds;
             _neighborMode = neighborMode;
 
-            _nodes = new GridNode[Width, Height];
+            _minX = bounds.Min.X;
+            _minY = bounds.Min.Y;
+            _maxX = bounds.Max.X;
+            _maxY = bounds.Max.Y;
+
+            _nodes =
+                new GridNode[Width, Height];
 
             foreach (var coordinate in bounds.Enumerate())
             {
-                int x = coordinate.X - Bounds.Min.X;
-                int y = coordinate.Y - Bounds.Min.Y;
+                int x =
+                    coordinate.X - _minX;
 
-                _nodes[x, y] = new GridNode(coordinate);
+                int y =
+                    coordinate.Y - _minY;
+
+                _nodes[x, y] =
+                    new GridNode(coordinate);
             }
-            
+
             _offsets =
                 _neighborMode == NeighborMode.EightWay
                     ? EightWayOffsets
                     : OrthogonalOffsets;
         }
 
-        public bool Contains(TileCoordinate coordinate)
+        public bool Contains(
+            TileCoordinate coordinate)
         {
-            return Bounds.Contains(coordinate);
+            return coordinate.X >= _minX &&
+                   coordinate.X < _maxX &&
+                   coordinate.Y >= _minY &&
+                   coordinate.Y < _maxY;
         }
 
         public bool TryGetNode(TileCoordinate coordinate, out GridNode node)
@@ -111,11 +130,11 @@ namespace TileFramework.Core.Grid
 
                 int x =
                     neighborCoordinate.X -
-                    Bounds.Min.X;
+                    _minX;
 
                 int y =
                     neighborCoordinate.Y -
-                    Bounds.Min.Y;
+                    _minY;
 
                 if (x < 0 ||
                     x >= Width ||
@@ -132,10 +151,14 @@ namespace TileFramework.Core.Grid
             return _neighbors;
         }
 
-        private GridNode GetInternal(TileCoordinate coordinate)
+        private GridNode GetInternal(
+            TileCoordinate coordinate)
         {
-            int x = coordinate.X - Bounds.Min.X;
-            int y = coordinate.Y - Bounds.Min.Y;
+            int x =
+                coordinate.X - _minX;
+
+            int y =
+                coordinate.Y - _minY;
 
             return _nodes[x, y];
         }
