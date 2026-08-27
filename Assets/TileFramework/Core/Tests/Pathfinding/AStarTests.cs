@@ -765,5 +765,272 @@ namespace TileFramework.Core.Tests.Pathfinding
             }
         }
         
+        [Test]
+        public void FindPath_RepeatedSameRequest_AlwaysProducesValidPath()
+        {
+            SquareGrid grid =
+                CreateGrid();
+
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4));
+
+            AStarPathfinder<GridNode> pathfinder =
+                new AStarPathfinder<GridNode>();
+
+            for (int i = 0; i < 100; i++)
+            {
+                Path path =
+                    pathfinder.FindPath(request);
+
+                Assert.IsTrue(
+                    path.Success);
+
+                Assert.AreEqual(
+                    new TileCoordinate(0, 0),
+                    path.Start);
+
+                Assert.AreEqual(
+                    new TileCoordinate(4, 4),
+                    path.End);
+            }
+        }
+        
+        [Test]
+        public void FindPath_DifferentRequests_DoNotShareState()
+        {
+            SquareGrid grid =
+                CreateGrid();
+
+            AStarPathfinder<GridNode> pathfinder =
+                new AStarPathfinder<GridNode>();
+
+            PathRequest<GridNode> firstRequest =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 0));
+
+            PathRequest<GridNode> secondRequest =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(4, 4),
+                    new TileCoordinate(0, 4));
+
+            Path first =
+                pathfinder.FindPath(
+                    firstRequest);
+
+            Path second =
+                pathfinder.FindPath(
+                    secondRequest);
+
+            Assert.IsTrue(first.Success);
+            Assert.IsTrue(second.Success);
+
+            Assert.AreEqual(
+                firstRequest.Start,
+                first.Start);
+
+            Assert.AreEqual(
+                firstRequest.Goal,
+                first.End);
+
+            Assert.AreEqual(
+                secondRequest.Start,
+                second.Start);
+
+            Assert.AreEqual(
+                secondRequest.Goal,
+                second.End);
+        }
+        
+        [Test]
+        public void FindPath_FailedThenSuccessful_DoesNotLeakState()
+        {
+            SquareGrid grid =
+                CreateGrid();
+
+            AStarPathfinder<GridNode> pathfinder =
+                new AStarPathfinder<GridNode>();
+
+            grid.GetNode(
+                    new TileCoordinate(1, 0))
+                .Walkable = false;
+
+            grid.GetNode(
+                    new TileCoordinate(0, 1))
+                .Walkable = false;
+
+            PathRequest<GridNode> failedRequest =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4));
+
+            Path failed =
+                pathfinder.FindPath(
+                    failedRequest);
+
+            Assert.IsFalse(
+                failed.Success);
+
+
+            grid.GetNode(
+                    new TileCoordinate(1, 0))
+                .Walkable = true;
+
+            grid.GetNode(
+                    new TileCoordinate(0, 1))
+                .Walkable = true;
+
+
+            PathRequest<GridNode> successfulRequest =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4));
+
+            Path successful =
+                pathfinder.FindPath(
+                    successfulRequest);
+
+            Assert.IsTrue(
+                successful.Success);
+        }
+        
+        [Test]
+        public void FindPath_OccupancyChangesBetweenSearches_IsRespected()
+        {
+            SquareGrid grid =
+                CreateGrid();
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            AStarPathfinder<GridNode> pathfinder =
+                new AStarPathfinder<GridNode>();
+
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 0),
+                    occupancy);
+
+            Path first =
+                pathfinder.FindPath(
+                    request);
+
+            Assert.IsTrue(
+                first.Success);
+
+
+            occupancy.TryOccupy(
+                new TileCoordinate(2, 0));
+
+
+            Path second =
+                pathfinder.FindPath(
+                    request);
+
+            Assert.IsTrue(
+                second.Success);
+
+            CollectionAssert.DoesNotContain(
+                second.Nodes,
+                new TileCoordinate(2, 0));
+        }
+        
+        [Test]
+        public void FindPath_TraversalChangesBetweenSearches_IsRespected()
+        {
+            SquareGrid grid =
+                CreateGrid();
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            AStarPathfinder<GridNode> pathfinder =
+                new AStarPathfinder<GridNode>();
+
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 0));
+
+            request.TraversalMap =
+                traversal;
+
+            Path first =
+                pathfinder.FindPath(
+                    request);
+
+            Assert.IsTrue(
+                first.Success);
+
+
+            traversal.Block(
+                new TileCoordinate(1, 0),
+                new TileCoordinate(2, 0));
+
+
+            Path second =
+                pathfinder.FindPath(
+                    request);
+
+            Assert.IsTrue(
+                second.Success);
+
+            for (int i = 1; i < second.Nodes.Count; i++)
+            {
+                Assert.IsFalse(
+                    second.Nodes[i - 1] ==
+                    new TileCoordinate(1, 0) &&
+                    second.Nodes[i] ==
+                    new TileCoordinate(2, 0));
+
+                Assert.IsFalse(
+                    second.Nodes[i - 1] ==
+                    new TileCoordinate(2, 0) &&
+                    second.Nodes[i] ==
+                    new TileCoordinate(1, 0));
+            }
+        }
+        
+        [Test]
+        public void PriorityQueue_NodeCanBeReusedAfterDequeue()
+        {
+            PriorityQueue<PathNode> queue =
+                new PriorityQueue<PathNode>();
+
+            PathNode node =
+                new PathNode(
+                    new TileCoordinate(0, 0));
+
+            node.G = 1f;
+
+            queue.Enqueue(
+                node,
+                1f);
+
+            Assert.AreSame(
+                node,
+                queue.Dequeue());
+
+            node.G = 2f;
+
+            queue.Enqueue(
+                node,
+                2f);
+
+            Assert.AreSame(
+                node,
+                queue.Peek());
+        }
+        
     }
 }
