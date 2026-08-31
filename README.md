@@ -2,45 +2,37 @@
 
 A modular grid-based movement and pathfinding framework for Unity.
 
-TileFramework separates grid data, pathfinding, movement simulation, runtime occupancy, traversal boundaries, footprints, and Unity presentation so each subsystem can evolve independently.
+TileFramework separates grid data, pathfinding, movement, occupancy, traversal boundaries, footprints, elevation, and Unity presentation so each subsystem can evolve independently.
 
 ## Features
 
-- 2D square-grid pathfinding with A*
-- Orthogonal and diagonal movement
-- Manhattan, Euclidean, Octile, and other heuristic support
-- Configurable movement costs
-- Walkable/non-walkable tiles
-- Runtime occupancy maps for agents and obstacles
-- Footprint-aware pathfinding
-  - `1x1`
-  - `2x2`
-  - arbitrary rectangular footprints
-- Footprint-aware corner-cutting prevention
-- Goal resolution for large agents
-  - clicking a tile does not require it to be the agent's anchor
-  - the pathfinder finds a valid nearby footprint anchor
-- Edge-based traversal restrictions
-  - walls and blocked tile boundaries
-  - bidirectional physical barriers
-- Optional elevation/height maps
-  - flat 2D worlds remain unaffected
-  - configurable maximum step height
-  - elevated world mapping to Unity Y
-- Unity-facing movement simulation and presentation
-- ScriptableObject-driven Unity configuration
-- Extensive automated tests
+* A* pathfinding on 2D square grids
+* Orthogonal and diagonal movement
+* Manhattan, Euclidean, Chebyshev, and Octile heuristics
+* Configurable movement costs
+* Walkable and non-walkable tiles
+* Runtime occupancy
+* Arbitrary rectangular agent footprints
+* Footprint-aware diagonal movement and corner-cutting prevention
+* Large-agent goal resolution
+* Traversal boundaries for walls and blocked tile edges
+* Path links for non-standard graph connections
+* Optional tile elevation / height maps
+* Composable movement rules
+* Unity world mapping and click-to-move
+* Unity gizmos and debugging tools
+* ScriptableObject configuration
+* Extensive automated test coverage
 
 ## Architecture
 
-The framework is divided into a Core layer and a Unity layer.
+TileFramework has a Unity-independent Core layer and a Unity integration layer.
 
 ```text
 Core
 ├── Grid
 │   ├── TileCoordinate
-│   ├── IGrid
-│   ├── IGridNode
+│   ├── IGrid / IGridNode
 │   ├── SquareGrid
 │   ├── GridFootprint
 │   ├── OccupancyMap
@@ -48,26 +40,23 @@ Core
 │   └── ElevationMap
 │
 ├── Pathfinding
-│   ├── IPathfinder
-│   ├── AStarPathfinder
-│   ├── IPathService
-│   ├── AStarPathService
-│   ├── PriorityQueue
+│   ├── IPathfinder / AStarPathfinder
+│   ├── IPathService / AStarPathService
+│   ├── Path / PathRequest
 │   ├── Heuristics
+│   ├── PriorityQueue
 │   ├── IMovementRule
-│   ├── OccupancyMovementRule
-│   ├── ElevationMovementRule
 │   ├── IFootprintValidator
-│   ├── GridFootprintValidator
-│   └── GridFootprintGoalResolver
+│   ├── GridFootprintGoalResolver
+│   ├── IPathLink / PathLink
+│   └── IPathLinkMap / PathLinkMap
 │
 └── Movement
     ├── IMovementSimulation
     ├── IMovementController
     ├── IMovementDriver
     ├── MovementRequest
-    ├── MovementSnapshot
-    └── Movement events
+    └── MovementSnapshot
 
 Unity
 ├── TileWorld
@@ -75,62 +64,55 @@ Unity
 ├── TileWorldInstaller
 ├── TileAgentFactory
 ├── Grid/world mapping
-├── Click movement
-├── Tile walls
+├── Click-to-move
+├── TileWall
+├── TilePathLink
 ├── Elevation assets
 └── Debug gizmos
 ```
 
-### Core principle
+## Core design
 
-A* is deliberately unaware of Unity, agent presentation, and the physical shape of an agent.
+A* operates on abstractions rather than Unity-specific objects.
 
-It asks the supplied systems questions such as:
+Movement decisions are delegated to composable systems:
 
 ```text
-Can this footprint occupy this position?
-Can this footprint move between these positions?
-Can the destination tile be traversed?
-What does this movement cost?
+AStar
+  ↓
+MovementRule
+  ├── terrain / cost
+  ├── occupancy
+  └── elevation
+
+FootprintValidator
+  ├── footprint bounds
+  ├── occupancy
+  ├── traversal boundaries
+  └── diagonal movement
+
+PathLinkMap
+  └── non-standard graph edges
 ```
 
-This keeps the pathfinder generic.
+This keeps the pathfinder generic while allowing different game rules to be layered on top.
 
 ## Grid coordinates
 
-The current logical world is a 2D tile grid:
+The logical world uses 2D tile coordinates:
 
 ```csharp
 TileCoordinate coordinate =
     new TileCoordinate(5, 4);
 ```
 
-The coordinate represents the logical tile position. World-space positioning is handled by `IGridWorldMapper`.
+`TileCoordinate` also supports a Z component for coordinate operations, while the current grid model remains 2D.
 
-## Grid nodes
-
-A grid node contains tile-level information such as:
-
-- coordinate
-- walkability
-- traversal cost
-
-Example:
-
-```csharp
-GridNode node =
-    grid.GetNode(
-        new TileCoordinate(2, 3));
-
-node.Walkable = false;
-node.Cost = 2f;
-```
+World-space positioning is handled by `IGridWorldMapper`.
 
 ## Pathfinding
 
-The framework uses A*.
-
-A basic path request looks like:
+Basic pathfinding:
 
 ```csharp
 Path path =
@@ -139,7 +121,7 @@ Path path =
         destination);
 ```
 
-For an agent with a larger footprint:
+With a larger agent:
 
 ```csharp
 Path path =
@@ -149,44 +131,11 @@ Path path =
         GridFootprint.TwoByTwo);
 ```
 
-The pathfinder operates on the supplied grid and movement rules. It does not need to know whether the caller is a Unity agent, a unit simulation, or a test.
-
-## Movement rules
-
-Movement policy is separate from pathfinding.
-
-`IMovementRule<TNode>` determines:
-
-```csharp
-bool CanTraverse(
-    TNode from,
-    TNode to,
-    IOccupancyMap occupancy);
-
-float GetCost(
-    TNode from,
-    TNode to);
-```
-
-This allows movement behavior to be composed.
-
-For example:
-
-```text
-DefaultMovementRule
-        ↓
-OccupancyMovementRule
-        ↓
-ElevationMovementRule
-```
-
-A flat world can use only the default rule.
-
-An elevated world can wrap the same rule with elevation constraints.
+For larger footprints, the requested destination is a desired occupied tile rather than necessarily the final anchor. The goal resolver finds a valid nearby anchor when required.
 
 ## Footprints
 
-An agent is not necessarily `1x1`.
+Footprints represent the rectangular area occupied by an agent.
 
 ```csharp
 GridFootprint.OneByOne
@@ -201,83 +150,34 @@ new GridFootprint(
     height);
 ```
 
-A footprint is anchored to a tile coordinate:
+Validation covers:
 
-```text
-2x2 footprint
+* bounds
+* walkability
+* occupancy
+* traversal boundaries
+* diagonal movement
+* corner cutting
 
-A A
-A A
-```
-
-The footprint validator checks the entire occupied area for:
-
-- grid bounds
-- walkability
-- occupancy
-- traversal boundaries
-- diagonal movement restrictions
-
-### Corner cutting
-
-Diagonal movement is footprint-aware.
-
-A `1x1` unit cannot cut through:
-
-```text
-A X
-X B
-```
-
-A `2x2` unit is checked across its entire footprint rather than only at its anchor.
-
-This prevents a large unit from visually or logically clipping through corners and walls.
-
-## Goal resolution
-
-For a large agent, the requested destination does not necessarily have to be the footprint anchor.
-
-For example, a `2x2` agent may be asked to move toward a tile adjacent to an obstacle.
-
-The goal resolver considers valid footprint anchors around the requested tile and selects a valid destination.
-
-Conceptually:
-
-```text
-clicked tile
-    ↓
-candidate footprint anchors
-    ↓
-valid anchor
-    ↓
-A*
-```
-
-This allows large agents to get as close as possible to a clicked destination rather than failing simply because the clicked tile cannot itself be used as the footprint origin.
+Footprint validation is incremental for movement, checking the parts of the footprint affected by each transition rather than rescanning the entire footprint.
 
 ## Occupancy
 
-`OccupancyMap` tracks dynamic tile occupancy independently of the grid itself.
-
-This allows the same static grid to be reused while agents and runtime obstacles change.
+`OccupancyMap` represents dynamic tile occupancy independently of the static grid.
 
 ```text
 Grid
-    static terrain
+  static terrain
 
 OccupancyMap
-    dynamic occupants
+  dynamic occupancy
 ```
 
-A footprint must have all of its tiles available before it can occupy a location.
+This allows agents and runtime obstacles to affect navigation without modifying the underlying grid.
 
 ## Traversal boundaries
 
-`TraversalMap` represents walls or blocked boundaries **between tiles**.
-
-This is deliberately different from an occupied tile.
-
-Example:
+`TraversalMap` represents physical barriers **between** tiles.
 
 ```text
 Tile A  |  Tile B
@@ -285,38 +185,60 @@ Tile A  |  Tile B
       wall
 ```
 
-A wall blocks traversal across the boundary while leaving both tiles individually walkable.
-
 ```csharp
 traversal.Block(
     from,
     to);
 ```
 
-Walls are currently treated as physical boundaries, so blocking an edge prevents traversal in either direction.
+Blocked boundaries are bidirectional, so a physical wall prevents movement in either direction.
 
-Traversal boundaries are checked per footprint tile. A `2x2` agent moving horizontally therefore has multiple tile boundaries to cross, and all relevant boundaries must be open.
+Traversal is evaluated across the complete footprint, meaning a large agent cannot partially cross a wall.
+
+## Path links
+
+Path links represent graph connections that are not ordinary adjacent grid movement.
+
+Examples include:
+
+```text
+teleports
+ladders
+jumps
+bridges
+portals
+special transitions
+```
+
+```csharp
+links.Add(
+    new PathLink(
+        from,
+        to,
+        cost: 1f));
+```
+
+Links can be bidirectional or one-way.
+
+```text
+A ─────────→ B
+```
+
+A link has its own traversal state and cost and does not require the endpoints to be adjacent.
+
+Path links are separate from `TraversalMap`, which represents blocked boundaries on the regular grid.
 
 ## Elevation
 
-Elevation is an optional extension rather than part of the fundamental 2D grid model.
-
-A flat world does not need elevation data.
+Elevation is optional and does not complicate flat worlds.
 
 ```csharp
 IElevationMap
 ```
 
-provides:
+provides a height for each logical tile.
 
-```csharp
-int GetHeight(
-    TileCoordinate coordinate);
-```
-
-The default height is zero.
-
-An optional `StepElevationMovementRule` can restrict vertical changes, for example:
+A `StepElevationMovementRule` can restrict changes in height:
 
 ```text
 0 → 0   allowed
@@ -325,27 +247,31 @@ An optional `StepElevationMovementRule` can restrict vertical changes, for examp
 0 → 2   blocked
 ```
 
-This allows RuneScape-style terrain where the logical world remains a mostly flat 2D tile graph with variable terrain height.
+This supports mostly-flat worlds with variable terrain height rather than requiring a voxel-style 3D grid.
 
 ### Unity elevation
 
-`ElevationMapAsset` stores authoring data as a Unity `ScriptableObject`.
+`ElevationMapAsset` stores authored terrain heights and creates an `IElevationMap` at runtime.
 
-At runtime:
+The same runtime elevation data can be used by:
 
 ```text
-ElevationMapAsset
-       ↓
-IElevationMap
-       ├── pathfinding
-       └── world mapper
+Pathfinding
++
+World mapping
 ```
 
-The same elevation data drives both navigation and world-space tile placement.
+For an XZ Unity world:
 
-## Unity world
+```text
+logical X → world X
+logical Y → world Z
+elevation → world Y
+```
 
-`TileWorld` owns the runtime world state:
+## Unity integration
+
+`TileWorld` owns runtime world state:
 
 ```text
 TileWorld
@@ -353,50 +279,23 @@ TileWorld
 ├── Occupancy
 ├── Traversal
 ├── Elevation
+├── PathLinks
 ├── PathService
 └── Mapper
 ```
 
-`TileWorldInstaller` constructs those runtime services and connects them together.
+`TileWorldInstaller` constructs and connects these systems.
 
-This makes `TileWorld` the owner of the active runtime world rather than having individual Unity components reach directly into pathfinding internals.
-
-## TileAgent
-
-`TileAgent` is the Unity-facing facade for movement.
-
-It exposes:
+`TileAgent` is the Unity-facing movement facade:
 
 ```csharp
 agent.MoveTo(
     destination);
 ```
 
-using the agent's configured footprint.
+## Mapping
 
-An explicit footprint override is also available:
-
-```csharp
-agent.MoveTo(
-    destination,
-    GridFootprint.TwoByTwo);
-```
-
-The agent exposes movement state and snapshots through the movement simulation:
-
-```csharp
-agent.State
-agent.IsMoving
-agent.CurrentTile
-agent.FromTile
-agent.ToTile
-agent.Progress
-agent.ActivePath
-```
-
-## Unity mapping
-
-`IGridWorldMapper` converts between logical tile coordinates and Unity world positions.
+`IGridWorldMapper` converts between logical tiles and Unity positions:
 
 ```csharp
 Vector3 world =
@@ -408,135 +307,65 @@ TileCoordinate tile =
         world);
 ```
 
-`SquareGridWorldMapper` supports the configured Unity plane and optional elevation.
+`SquareGridWorldMapper` supports different Unity planes and optional elevation.
 
-For an XZ world:
+## Unity walls and links
 
-```text
-logical X → world X
-logical Y → world Z
-elevation → world Y
-```
-
-## Walls
-
-`TileWall` is a Unity-facing representation of one traversal boundary.
-
-A wall registers itself with:
+`TileWall` registers blocked boundaries with:
 
 ```csharp
 TileWorld.Traversal
 ```
 
-and visually draws at the boundary between the two tiles.
+`TilePathLink` registers non-standard connections with:
 
-The wall does not contain pathfinding logic. It only authoritatively registers the blocked boundary.
+```csharp
+TileWorld.PathLinks
+```
 
-## Input
-
-For manual testing, the Unity project includes click-to-move controllers that:
-
-1. raycast into the world
-2. convert the hit point to a tile coordinate
-3. ask the `TileAgent` to move there
-
-For elevated XZ terrain, the 3D click controller uses a standard Unity `Physics.Raycast`.
-
-## Debugging and gizmos
-
-The Unity layer includes debug visualization for:
-
-- grid boundaries
-- tile coordinates/states
-- agent footprints
-- traversal walls
-- elevated tile positions
-
-This is intended to make navigation problems visible before debugging the pathfinding code itself.
+Both provide scene gizmos for debugging and authoring.
 
 ## Testing
 
-The project uses NUnit tests across both Core and Unity layers.
+Core and Unity behavior is covered with NUnit tests.
 
-The test suite covers:
+Coverage includes:
 
-### Core
+* coordinates and distances
+* directions
+* grid construction and bounds
+* neighbors
+* heuristics
+* priority queues
+* A*
+* occupancy
+* footprints
+* diagonal movement
+* traversal boundaries
+* goal resolution
+* elevation
+* movement-rule composition
+* path links
+* Unity elevation assets
+* world mapping
 
-- coordinate construction/equality/operators
-- distance calculations
-- directions
-- grid construction and bounds
-- neighbor generation
-- movement costs
-- heuristics
-- priority queue behavior
-- A* paths
-- occupancy
-- footprints
-- corner cutting
-- goal resolution
-- traversal boundaries
-- elevation
-- movement-rule composition
+Run the complete test suite after changes to core navigation behavior.
 
-### Unity
+## Current scope
 
-- elevation assets
-- runtime elevation maps
-- world mapping
-- Unity-facing integration
+TileFramework is primarily a **2D logical tile framework with optional elevation**.
 
-Run the full test suite after changing any of the core navigation abstractions.
+Elevation represents terrain height over a 2D grid. It is not currently a general voxel or fully volumetric navigation system.
+
+Agent footprints are planar rectangular footprints.
 
 ## Design goals
 
-The framework is intentionally built around composition.
-
-A basic flat game can remain simple:
-
-```text
-SquareGrid
-    +
-DefaultMovementRule
-    +
-AStar
-```
-
-A more complex game can add:
-
-```text
-Occupancy
-Traversal walls
-Agent footprints
-Elevation
-Specialized movement rules
-```
-
-without forcing those concerns into `AStarPathfinder` itself.
-
-The intended direction is to keep the pathfinder generic while moving game-specific spatial rules into composable services.
-
-## Current limitations
-
-The current system is primarily a 2D logical tile framework with optional elevation.
-
-It is **not** currently a general 3D voxel/pathfinding system.
-
-Elevation represents height over a 2D tile map rather than independent `(X,Y,Z)` voxel coordinates.
-
-The current footprint model is also planar rather than volumetric.
-
-## Development philosophy
-
-The framework favors:
-
-- small abstractions
-- explicit ownership
-- composition over large multipurpose classes
-- deterministic runtime state
-- testable Core code
-- thin Unity-facing adapters
-- avoiding Unity dependencies in Core
-- adding features only when the underlying behavior is covered by tests
-
-The Core layer should remain usable independently of Unity wherever possible.
+* Keep Core independent of Unity
+* Favor composition over monolithic systems
+* Keep runtime world state explicitly owned
+* Keep movement policy separate from pathfinding
+* Keep static terrain separate from dynamic occupancy
+* Keep walls separate from graph links
+* Make optional features truly optional
+* Cover behavior with automated tests before adding higher-level systems
