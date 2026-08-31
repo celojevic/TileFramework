@@ -3,6 +3,7 @@ using UnityEngine;
 
 using TileFramework.Core.Grid;
 using TileFramework.Core.Movement;
+using TileFramework.Core.Pathfinding;
 using TileFramework.Unity.Mapping;
 
 namespace TileFramework.Unity
@@ -50,6 +51,12 @@ namespace TileFramework.Unity
             private set;
         }
         
+        public IPathLinkMap PathLinks
+        {
+            get;
+            private set;
+        }
+        
         public void Initialize(
             IGrid<GridNode> grid,
             IPathService pathService,
@@ -63,7 +70,8 @@ namespace TileFramework.Unity
                 mapper,
                 occupancy,
                 traversal,
-                null);
+                elevation: null,
+                pathLinks: null);
         }
         
         public void Initialize(
@@ -72,7 +80,8 @@ namespace TileFramework.Unity
             IGridWorldMapper mapper,
             IOccupancyMap occupancy,
             ITraversalMap traversal,
-            IElevationMap elevation)
+            IElevationMap elevation,
+            IPathLinkMap pathLinks)
         {
             Grid = grid;
             PathService = pathService;
@@ -80,6 +89,7 @@ namespace TileFramework.Unity
             Occupancy = occupancy;
             Traversal = traversal;
             Elevation = elevation;
+            PathLinks = pathLinks;
 
             Initialized = true;
             

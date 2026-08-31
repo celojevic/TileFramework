@@ -256,6 +256,8 @@ MonoBehaviour:
   _agentFootprintHeight: 0.02
   _agents:
   - {fileID: 1929629144}
+  _drawElevationTerrain: 1
+  _terrainGizmoHeight: 0.05
 --- !u!4 &595130349
 Transform:
   m_ObjectHideFlags: 0
@@ -777,6 +779,38 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1265537672
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1265537673}
+  m_Layer: 0
+  m_Name: Path Links
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1265537673
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1265537672}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1419523966}
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1346731552
 GameObject:
   m_ObjectHideFlags: 0
@@ -829,6 +863,57 @@ Transform:
   - {fileID: 1587409324}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1419523965
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1419523966}
+  - component: {fileID: 1419523967}
+  m_Layer: 0
+  m_Name: Ladder
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1419523966
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1419523965}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1265537673}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1419523967
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1419523965}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b0a9a521a35d428184dd8afe60636122, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.TilePathLink
+  _world: {fileID: 1865710548}
+  _from: {x: 2, y: 2}
+  _to: {x: 7, y: 7}
+  _cost: 1
+  _bidirectional: 1
+  _canTraverse: 1
+  _linkColor: {r: 0.2, g: 0.8, b: 1, a: 1}
 --- !u!1 &1587409323
 GameObject:
   m_ObjectHideFlags: 0
@@ -1198,9 +1283,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.TileWorldInstaller
   world: {fileID: 1865710548}
+  _elevationMap: {fileID: 0}
   width: 10
   height: 10
   _clickMover: {fileID: 2100452116}
+  _clickMover3D: {fileID: 0}
   _mapperSettings: {fileID: 11400000, guid: 34dd01ad30850874498ae89b47ee0639, type: 2}
   _neighborMode: 1
   heuristic: 3
@@ -1232,6 +1319,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: TileFramework.Unity::TileFramework.Unity.Installation.TileInputInstaller
   _clickMover: {fileID: 2100452116}
+  _clickMover3D: {fileID: 0}
   _world: {fileID: 1865710548}
 --- !u!1 &1929629141
 GameObject:
@@ -1643,3 +1731,4 @@ SceneRoots:
   - {fileID: 635110416}
   - {fileID: 1346731554}
   - {fileID: 1896840198}
+  - {fileID: 1265537673}

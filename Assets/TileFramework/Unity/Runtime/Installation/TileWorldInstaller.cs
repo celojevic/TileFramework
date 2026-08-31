@@ -80,7 +80,9 @@ namespace TileFramework.Unity
 
             ITraversalMap traversal =
                 new TraversalMap();
-
+            
+            IPathLinkMap pathLinks =
+                new PathLinkMap();
 
             AStarPathService<GridNode> pathService =
                 new AStarPathService<GridNode>(
@@ -90,7 +92,8 @@ namespace TileFramework.Unity
                     movementRule,
                     occupancy,
                     new GridFootprintValidator<GridNode>(),
-                    traversal);
+                    traversal,
+                    pathLinks);
 
 
             SquareGridWorldMapper mapper =
@@ -105,7 +108,8 @@ namespace TileFramework.Unity
                 mapper,
                 occupancy,
                 traversal,
-                elevation);
+                elevation,
+                pathLinks);
 
 
             if (_clickMover)
