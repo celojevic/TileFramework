@@ -50,10 +50,13 @@ namespace TileFramework.Core.Pathfinding
             PathNode startNode = GetNode(nodes, request.Start);
 
             startNode.G = 0f;
-            startNode.H = HeuristicResolver.Calculate(
-                request.Heuristic,
-                request.Start,
-                request.Goal);
+            startNode.H =
+                request.PathLinks != null
+                    ? 0f
+                    : HeuristicResolver.Calculate(
+                        request.Heuristic,
+                        request.Start,
+                        request.Goal);
 
             open.Enqueue(startNode, startNode.F);
 
@@ -122,10 +125,12 @@ namespace TileFramework.Core.Pathfinding
                     neighborNode.Parent = current;
                     neighborNode.G = newCost;
                     neighborNode.H =
-                        HeuristicResolver.Calculate(
-                            request.Heuristic,
-                            neighbor.Coordinate,
-                            request.Goal);
+                        request.PathLinks != null
+                            ? 0f
+                            : HeuristicResolver.Calculate(
+                                request.Heuristic,
+                                neighbor.Coordinate,
+                                request.Goal);
 
 
                     if (open.Contains(neighborNode))
@@ -206,17 +211,11 @@ namespace TileFramework.Core.Pathfinding
                         if (newCost >= linkNode.G)
                             continue;
 
-                        linkNode.Parent =
-                            current;
+                        linkNode.Parent = current;
 
-                        linkNode.G =
-                            newCost;
+                        linkNode.G = newCost;
 
-                        linkNode.H =
-                            HeuristicResolver.Calculate(
-                                request.Heuristic,
-                                destination,
-                                request.Goal);
+                        linkNode.H = 0f;
 
                         if (open.Contains(linkNode))
                         {

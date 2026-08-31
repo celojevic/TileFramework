@@ -1377,6 +1377,148 @@ namespace TileFramework.Core.Tests.Pathfinding
                 new TileCoordinate(1, 1),
                 path.End);
         }
+        
+        [Test]
+        public void FindPath_CheapPathLink_IsPreferredOverExpensiveGridRoute()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(10, 10),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            links.Add(
+                new PathLink(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(9, 9),
+                    1f));
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    occupancy,
+                    new GridFootprintValidator<GridNode>(),
+                    new TraversalMap(),
+                    links);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(9, 9));
+
+            Assert.IsTrue(
+                path.Success);
+
+            Assert.AreEqual(
+                1f,
+                path.Cost,
+                0.0001f);
+        }
+        
+        [Test]
+        public void FindPath_ExpensivePathLink_IsNotPreferred()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            links.Add(
+                new PathLink(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4),
+                    100f));
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    new OccupancyMap(),
+                    new GridFootprintValidator<GridNode>(),
+                    new TraversalMap(),
+                    links);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4));
+
+            Assert.IsTrue(
+                path.Success);
+
+            Assert.AreEqual(
+                8f,
+                path.Cost,
+                0.0001f);
+        }
+        
+        [Test]
+        public void FindPath_OneWayPathLink_OnlyWorksForward()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            links.Add(
+                new PathLink(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4),
+                    1f,
+                    false));
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    new OccupancyMap(),
+                    new GridFootprintValidator<GridNode>(),
+                    new TraversalMap(),
+                    links);
+
+            Path forward =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4));
+
+            Path backward =
+                service.FindPath(
+                    new TileCoordinate(4, 4),
+                    new TileCoordinate(0, 0));
+
+            Assert.IsTrue(
+                forward.Success);
+
+            Assert.AreEqual(
+                1f,
+                forward.Cost,
+                0.0001f);
+
+            Assert.IsTrue(
+                backward.Success);
+
+            Assert.Greater(
+                backward.Cost,
+                1f);
+        }
 
         #endregion
         
