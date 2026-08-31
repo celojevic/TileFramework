@@ -1181,6 +1181,204 @@ namespace TileFramework.Core.Tests.Pathfinding
         }
 
         #endregion
+
+        #region Path Links
+
+        [Test]
+        public void FindPath_UsesPathLink()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            PathLink link =
+                new PathLink(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4),
+                    1f);
+
+            links.Add(link);
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    occupancy,
+                    new GridFootprintValidator<GridNode>(),
+                    new TraversalMap(),
+                    links);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4));
+
+            Assert.IsTrue(
+                path.Success);
+
+            Assert.AreEqual(
+                1f,
+                path.Cost,
+                0.0001f);
+        }
+        
+        [Test]
+        public void FindPath_PathLinkUsesLinkCost()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            occupancy.TryOccupy(
+                new TileCoordinate(1, 0));
+
+            occupancy.TryOccupy(
+                new TileCoordinate(0, 1));
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            PathLink link =
+                new PathLink(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4),
+                    7f);
+
+            links.Add(link);
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    occupancy,
+                    new GridFootprintValidator<GridNode>(),
+                    new TraversalMap(),
+                    links);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4));
+
+            Assert.IsTrue(
+                path.Success);
+
+            Assert.AreEqual(
+                7f,
+                path.Cost,
+                0.0001f);
+        }
+        
+        [Test]
+        public void FindPath_DisabledPathLink_IsIgnored()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            links.Add(
+                new PathLink(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4),
+                    1f,
+                    true,
+                    false));
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    occupancy,
+                    new GridFootprintValidator<GridNode>(),
+                    new TraversalMap(),
+                    links);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 4));
+
+            Assert.IsTrue(
+                path.Success);
+
+            Assert.Greater(
+                path.Cost,
+                1f);
+        }
+        
+        [Test]
+        public void FindPath_PathLinkWithInvalidFootprint_IsIgnored()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3),
+                    NeighborMode.Orthogonal);
+
+            OccupancyMap occupancy =
+                new OccupancyMap();
+
+            occupancy.TryOccupy(
+                new TileCoordinate(2, 2));
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            links.Add(
+                new PathLink(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 1),
+                    1f));
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    occupancy,
+                    new GridFootprintValidator<GridNode>(),
+                    new TraversalMap(),
+                    links);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 1),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsTrue(
+                path.Success);
+
+            Assert.AreNotEqual(
+                new TileCoordinate(1, 1),
+                path.End);
+        }
+
+        #endregion
         
     }
 }

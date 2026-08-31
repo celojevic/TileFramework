@@ -142,6 +142,97 @@ namespace TileFramework.Core.Pathfinding
                     }
                 }
                 
+                
+                if (request.PathLinks != null)
+                {
+                    IReadOnlyList<IPathLink> links =
+                        request.PathLinks.GetLinks(
+                            current.Coordinate);
+
+                    for (int i = 0;
+                         i < links.Count;
+                         i++)
+                    {
+                        IPathLink link =
+                            links[i];
+
+                        if (!link.CanTraverse)
+                            continue;
+
+                        TileCoordinate destination;
+
+                        if (link.From ==
+                            current.Coordinate)
+                        {
+                            destination =
+                                link.To;
+                        }
+                        else
+                        {
+                            destination =
+                                link.From;
+                        }
+
+                        if (!grid.TryGetNode(
+                                destination,
+                                out TNode linkedNode))
+                        {
+                            continue;
+                        }
+
+                        if (request.FootprintValidator != null &&
+                            !request.FootprintValidator.CanOccupy(
+                                grid,
+                                request.Occupancy,
+                                destination,
+                                request.Footprint,
+                                null))
+                        {
+                            continue;
+                        }
+
+                        PathNode linkNode =
+                            GetNode(
+                                nodes,
+                                destination);
+
+                        if (linkNode.Closed)
+                            continue;
+
+                        float newCost =
+                            current.G +
+                            link.Cost;
+
+                        if (newCost >= linkNode.G)
+                            continue;
+
+                        linkNode.Parent =
+                            current;
+
+                        linkNode.G =
+                            newCost;
+
+                        linkNode.H =
+                            HeuristicResolver.Calculate(
+                                request.Heuristic,
+                                destination,
+                                request.Goal);
+
+                        if (open.Contains(linkNode))
+                        {
+                            open.TryUpdatePriority(
+                                linkNode,
+                                linkNode.F);
+                        }
+                        else
+                        {
+                            open.Enqueue(
+                                linkNode,
+                                linkNode.F);
+                        }
+                    }
+                }
+                
             }
 
             return FailedPath();
