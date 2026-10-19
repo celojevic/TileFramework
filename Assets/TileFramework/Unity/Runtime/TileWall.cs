@@ -2,6 +2,7 @@
 
 using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
+using TileFramework.Unity.Mapping;
 
 namespace TileFramework.Unity
 {
@@ -172,24 +173,27 @@ namespace TileFramework.Unity
             if (length <= 0f)
                 return;
 
+            bool alongX =
+                Mathf.Abs(_to.x - _from.x) >=
+                Mathf.Abs(_to.y - _from.y);
+
             Vector3 size;
 
-            if (Mathf.Abs(direction.x) >
-                Mathf.Abs(direction.z))
+            if (_world.Mapper.Settings.Plane == GridPlane.XY)
             {
+                // Grid Y maps to world Y; height is along world Z.
                 size =
-                    new Vector3(
-                        length,
-                        _wallHeight,
-                        _wallThickness);
+                    alongX
+                        ? new Vector3(length, _wallThickness, _wallHeight)
+                        : new Vector3(_wallThickness, length, _wallHeight);
             }
             else
             {
+                // Grid Y maps to world Z; height is along world Y.
                 size =
-                    new Vector3(
-                        _wallThickness,
-                        _wallHeight,
-                        length);
+                    alongX
+                        ? new Vector3(length, _wallHeight, _wallThickness)
+                        : new Vector3(_wallThickness, _wallHeight, length);
             }
 
             Gizmos.color =

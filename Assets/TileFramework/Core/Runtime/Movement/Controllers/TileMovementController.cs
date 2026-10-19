@@ -84,6 +84,15 @@ namespace TileFramework.Core.Movement
             }
 
 
+            // A new request from rest must not inherit progress left over
+            // from a previous path's final step.
+            if (_driver.HasArrived)
+            {
+                _driver.Initialize(
+                    _driver.CurrentTile);
+            }
+
+
             State = MovementState.Moving;
 
 

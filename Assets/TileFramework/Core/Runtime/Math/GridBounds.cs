@@ -147,7 +147,9 @@ namespace TileFramework.Core.Math
         }
 
         /// <summary>
-        /// Returns the overlapping region.
+        /// Returns the overlapping region. Disjoint bounds produce an
+        /// empty region (zero width or height) located at the would-be
+        /// overlap minimum.
         /// </summary>
         public GridBounds Intersection(GridBounds other)
         {
@@ -162,6 +164,11 @@ namespace TileFramework.Core.Math
                 System.Math.Min(Max.Y, other.Max.Y),
                 System.Math.Min(Max.Z, other.Max.Z)
             );
+
+            max = new TileCoordinate(
+                System.Math.Max(min.X, max.X),
+                System.Math.Max(min.Y, max.Y),
+                System.Math.Max(min.Z, max.Z));
 
             return new GridBounds(min, max);
         }

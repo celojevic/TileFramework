@@ -214,5 +214,52 @@ namespace TileFramework.Core.Tests.Grid
                         tile,
                         tile));
         }
+
+
+        [Test]
+        public void Block_Twice_RequiresTwoUnblocks()
+        {
+            TraversalMap map =
+                new TraversalMap();
+
+            TileCoordinate a =
+                new TileCoordinate(0, 0);
+
+            TileCoordinate b =
+                new TileCoordinate(1, 0);
+
+            map.Block(a, b);
+            map.Block(b, a);
+
+            map.Unblock(a, b);
+
+            Assert.IsFalse(
+                map.CanTraverse(a, b));
+
+            map.Unblock(a, b);
+
+            Assert.IsTrue(
+                map.CanTraverse(a, b));
+        }
+
+
+        [Test]
+        public void Unblock_UnblockedEdge_DoesNothing()
+        {
+            TraversalMap map =
+                new TraversalMap();
+
+            TileCoordinate a =
+                new TileCoordinate(0, 0);
+
+            TileCoordinate b =
+                new TileCoordinate(1, 0);
+
+            map.Unblock(a, b);
+            map.Block(a, b);
+
+            Assert.IsFalse(
+                map.CanTraverse(a, b));
+        }
     }
 }

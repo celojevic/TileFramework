@@ -197,5 +197,83 @@ namespace TileFramework.Tests.Movement
             Assert.IsTrue(
                 driver.HasArrived);
         }
+
+
+        [Test]
+        public void MoveTo_CarriesOvershootIntoNextStep()
+        {
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(2f);
+
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
+            driver.MoveTo(
+                new TileCoordinate(1, 0));
+
+            driver.Tick(0.75f);
+
+            driver.MoveTo(
+                new TileCoordinate(2, 0));
+
+            Assert.AreEqual(
+                0.5f,
+                driver.Progress,
+                0.001f);
+
+            Assert.AreEqual(
+                new TileCoordinate(1, 0),
+                driver.FromTile);
+        }
+
+
+        [Test]
+        public void Tick_WhileIdle_DiscardsOvershoot()
+        {
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(2f);
+
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
+            driver.MoveTo(
+                new TileCoordinate(1, 0));
+
+            driver.Tick(0.75f);
+            driver.Tick(0.1f);
+
+            driver.MoveTo(
+                new TileCoordinate(2, 0));
+
+            Assert.AreEqual(
+                0f,
+                driver.Progress);
+        }
+
+
+        [Test]
+        public void MoveTo_OvershootOfWholeStep_ArrivesImmediately()
+        {
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(2f);
+
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
+            driver.MoveTo(
+                new TileCoordinate(1, 0));
+
+            driver.Tick(1.25f);
+
+            driver.MoveTo(
+                new TileCoordinate(2, 0));
+
+            Assert.IsTrue(
+                driver.HasArrived);
+
+            Assert.AreEqual(
+                new TileCoordinate(2, 0),
+                driver.CurrentTile);
+        }
     }
 }

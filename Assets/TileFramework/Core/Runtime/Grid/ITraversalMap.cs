@@ -29,12 +29,16 @@ namespace TileFramework.Core.Grid
         /// <summary>
         /// Blocks the physical boundary between two adjacent tiles.
         /// </summary>
+        /// <remarks>
+        /// Blocks are counted: an edge blocked several times stays
+        /// blocked until it has been unblocked the same number of times.
+        /// </remarks>
         void Block(
             TileCoordinate from,
             TileCoordinate to);
 
         /// <summary>
-        /// Removes a blocked boundary between two adjacent tiles.
+        /// Removes one block from the boundary between two adjacent tiles.
         /// </summary>
         void Unblock(
             TileCoordinate from,

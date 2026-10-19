@@ -306,5 +306,134 @@ namespace TileFramework.Tests.Movement
                 driver.CurrentTile);
         }
         
+
+        [Test]
+        public void InterpolatedDriver_DoesNotLoseTimeBetweenTiles()
+        {
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(2f);
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+            Path path = new Path(
+                new List<TileCoordinate>
+                {
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 0),
+                    new TileCoordinate(2, 0)
+                },
+                true,
+                2);
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = path
+                });
+
+            controller.Tick(0.75f);
+
+            Assert.AreEqual(
+                0.5f,
+                driver.Progress,
+                0.001f);
+
+            controller.Tick(0.25f);
+
+            Assert.AreEqual(
+                MovementState.Completed,
+                controller.State);
+
+            Assert.AreEqual(
+                new TileCoordinate(2, 0),
+                driver.CurrentTile);
+        }
+
+
+        [Test]
+        public void InterpolatedDriver_LargeTick_CompletesWholePath()
+        {
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(2f);
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+            Path path = new Path(
+                new List<TileCoordinate>
+                {
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(1, 0),
+                    new TileCoordinate(2, 0),
+                    new TileCoordinate(3, 0)
+                },
+                true,
+                3);
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = path
+                });
+
+            controller.Tick(10f);
+
+            Assert.AreEqual(
+                MovementState.Completed,
+                controller.State);
+
+            Assert.AreEqual(
+                new TileCoordinate(3, 0),
+                driver.CurrentTile);
+        }
+
+
+        [Test]
+        public void Move_FromRest_StartsWithoutLeftoverProgress()
+        {
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(2f);
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = new Path(
+                        new List<TileCoordinate>
+                        {
+                            new TileCoordinate(0, 0),
+                            new TileCoordinate(1, 0)
+                        },
+                        true,
+                        1)
+                });
+
+            // Overshoots the single step by half a tile.
+            controller.Tick(0.75f);
+
+            Assert.AreEqual(
+                MovementState.Completed,
+                controller.State);
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = new Path(
+                        new List<TileCoordinate>
+                        {
+                            new TileCoordinate(1, 0),
+                            new TileCoordinate(2, 0)
+                        },
+                        true,
+                        1)
+                });
+
+            Assert.AreEqual(
+                0f,
+                driver.Progress);
+        }
     }
 }

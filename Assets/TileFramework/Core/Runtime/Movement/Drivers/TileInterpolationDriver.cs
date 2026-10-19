@@ -7,6 +7,10 @@ namespace TileFramework.Core.Movement
     {
         private readonly float _speed;
 
+        // Progress past the end of the last step, applied to the next
+        // step so time spent beyond a tile boundary is not lost.
+        private float _carry;
+
 
         public TileCoordinate CurrentTile { get; private set; }
 
@@ -47,6 +51,8 @@ namespace TileFramework.Core.Movement
             ToTile = start;
 
             Progress = 1f;
+
+            _carry = 0f;
         }
 
 
@@ -58,7 +64,11 @@ namespace TileFramework.Core.Movement
 
             ToTile = destination;
 
-            Progress = 0f;
+            Progress = _carry;
+
+            _carry = 0f;
+
+            CompleteIfArrived();
         }
 
 
@@ -66,19 +76,31 @@ namespace TileFramework.Core.Movement
         public void Tick(float deltaTime)
         {
             if (!IsMoving)
+            {
+                _carry = 0f;
                 return;
+            }
 
 
             Progress +=
                 deltaTime * _speed;
 
 
-            if (Progress >= 1f)
-            {
-                Progress = 1f;
+            CompleteIfArrived();
+        }
 
-                CurrentTile = ToTile;
-            }
+
+
+        private void CompleteIfArrived()
+        {
+            if (Progress < 1f)
+                return;
+
+            _carry = Progress - 1f;
+
+            Progress = 1f;
+
+            CurrentTile = ToTile;
         }
 
 
@@ -86,6 +108,8 @@ namespace TileFramework.Core.Movement
         public void Stop()
         {
             Progress = 1f;
+
+            _carry = 0f;
 
             CurrentTile = ToTile;
         }

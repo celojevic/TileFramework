@@ -8,8 +8,11 @@ namespace TileFramework.Core.Grid
         ITraversalMap
     {
         
-        private readonly HashSet<Edge> _blockedEdges =
-            new HashSet<Edge>();
+        // Each edge stores how many times it has been blocked, so
+        // overlapping blockers (e.g. two walls on one edge) only
+        // reopen the edge once all of them are removed.
+        private readonly Dictionary<Edge, int> _blockedEdges =
+            new Dictionary<Edge, int>();
 
 
         public bool CanTraverse(
@@ -19,7 +22,7 @@ namespace TileFramework.Core.Grid
             if (from == to)
                 return true;
 
-            return !_blockedEdges.Contains(
+            return !_blockedEdges.ContainsKey(
                 new Edge(from, to));
         }
 
@@ -32,8 +35,15 @@ namespace TileFramework.Core.Grid
                 from,
                 to);
 
-            _blockedEdges.Add(
-                new Edge(from, to));
+            Edge edge =
+                new Edge(from, to);
+
+            _blockedEdges.TryGetValue(
+                edge,
+                out int count);
+
+            _blockedEdges[edge] =
+                count + 1;
         }
 
 
@@ -45,8 +55,20 @@ namespace TileFramework.Core.Grid
                 from,
                 to);
 
-            _blockedEdges.Remove(
-                new Edge(from, to));
+            Edge edge =
+                new Edge(from, to);
+
+            if (!_blockedEdges.TryGetValue(
+                    edge,
+                    out int count))
+            {
+                return;
+            }
+
+            if (count <= 1)
+                _blockedEdges.Remove(edge);
+            else
+                _blockedEdges[edge] = count - 1;
         }
 
 

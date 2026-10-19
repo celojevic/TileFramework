@@ -44,6 +44,10 @@ namespace TileFramework.Unity
 
         private void Awake()
         {
+            HeuristicType resolvedHeuristic =
+                ResolveHeuristic();
+
+
             SquareGrid grid =
                 new SquareGrid(
                     new GridBounds(
@@ -88,7 +92,7 @@ namespace TileFramework.Unity
                 new AStarPathService<GridNode>(
                     grid,
                     pathfinder,
-                    heuristic,
+                    resolvedHeuristic,
                     movementRule,
                     occupancy,
                     new GridFootprintValidator<GridNode>(),
@@ -122,6 +126,27 @@ namespace TileFramework.Unity
                 elevation != null
                     ? "Installed elevated tile world"
                     : "Installed flat tile world");
+        }
+
+
+        /// <summary>
+        /// Manhattan distance overestimates diagonal moves, so it makes
+        /// A* return non-shortest paths on eight-way grids. Octile is the
+        /// matching admissible heuristic for the default diagonal cost.
+        /// </summary>
+        private HeuristicType ResolveHeuristic()
+        {
+            if (_neighborMode == NeighborMode.EightWay &&
+                heuristic == HeuristicType.Manhattan)
+            {
+                Debug.LogWarning(
+                    "Manhattan heuristic is not admissible for eight-way movement; using Octile instead.",
+                    this);
+
+                return HeuristicType.Octile;
+            }
+
+            return heuristic;
         }
         
         

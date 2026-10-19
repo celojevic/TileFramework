@@ -178,5 +178,23 @@ namespace TileFramework.Core.Tests
 
             Assert.AreEqual(20, bounds.Enumerate().Count());
         }
+
+
+        [Test]
+        public void Intersection_DisjointBounds_ReturnsEmpty()
+        {
+            var a = new GridBounds(
+                new TileCoordinate(0, 0),
+                new TileCoordinate(5, 5));
+
+            var b = new GridBounds(
+                new TileCoordinate(10, 10),
+                new TileCoordinate(15, 15));
+
+            var result = a.Intersection(b);
+
+            Assert.AreEqual(0, result.Size);
+            Assert.AreEqual(0, result.Enumerate().Count());
+        }
     }
 }
