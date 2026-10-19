@@ -1520,6 +1520,90 @@ namespace TileFramework.Core.Tests.Pathfinding
                 1f);
         }
 
+
+        [Test]
+        public void PathLinks_WithoutFootprintValidator_DoNotEnterUnwalkableTile()
+        {
+            SquareGrid grid =
+                CreateGrid(5, 1);
+
+            grid.GetNode(new TileCoordinate(1, 0)).Walkable = false;
+            grid.GetNode(new TileCoordinate(2, 0)).Walkable = false;
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            links.Add(
+                new PathLink(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(2, 0)));
+
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 0));
+
+            request.FootprintValidator = null;
+            request.PathLinks = links;
+
+            Path path =
+                new AStarPathfinder<GridNode>()
+                    .FindPath(request);
+
+            Assert.IsFalse(
+                path.Success);
+        }
+
+
+        [Test]
+        public void PathLinks_RespectTraversalInsideFootprintAtDestination()
+        {
+            SquareGrid grid =
+                CreateGrid(7, 3);
+
+            for (int x = 2; x <= 4; x++)
+            {
+                for (int y = 0; y < 3; y++)
+                {
+                    grid.GetNode(new TileCoordinate(x, y)).Walkable = false;
+                }
+            }
+
+            TraversalMap traversal =
+                new TraversalMap();
+
+            // Wall splitting the 2x1 footprint at the link destination.
+            traversal.Block(
+                new TileCoordinate(5, 0),
+                new TileCoordinate(6, 0));
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            links.Add(
+                new PathLink(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(5, 0)));
+
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(5, 1));
+
+            request.Footprint = new GridFootprint(2, 1);
+            request.TraversalMap = traversal;
+            request.PathLinks = links;
+
+            Path path =
+                new AStarPathfinder<GridNode>()
+                    .FindPath(request);
+
+            Assert.IsFalse(
+                path.Success);
+        }
+
         #endregion
         
     }

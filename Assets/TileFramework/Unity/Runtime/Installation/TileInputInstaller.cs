@@ -17,14 +17,44 @@ namespace TileFramework.Unity.Installation
 
         private void Awake()
         {
-            if (_world.Initialized)
+            if (_world == null)
             {
-                if (_clickMover != null)
-                    _clickMover.Initialize(_world.Mapper);
-                
-                if (_clickMover3D != null)
-                    _clickMover3D.Initialize(_world.Mapper);
+                Debug.LogError(
+                    "TileInputInstaller requires a TileWorld reference.",
+                    this);
+
+                return;
             }
+
+            if (_world.Initialized)
+                InitializeMovers();
+            else
+                _world.InitializedEvent += OnWorldInitialized;
+        }
+
+
+        private void OnDestroy()
+        {
+            if (_world != null)
+                _world.InitializedEvent -= OnWorldInitialized;
+        }
+
+
+        private void OnWorldInitialized()
+        {
+            _world.InitializedEvent -= OnWorldInitialized;
+
+            InitializeMovers();
+        }
+
+
+        private void InitializeMovers()
+        {
+            if (_clickMover != null)
+                _clickMover.Initialize(_world.Mapper);
+            
+            if (_clickMover3D != null)
+                _clickMover3D.Initialize(_world.Mapper);
         }
     }
 }

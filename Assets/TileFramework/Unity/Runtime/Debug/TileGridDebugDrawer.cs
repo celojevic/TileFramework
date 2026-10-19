@@ -1,4 +1,4 @@
-using TileFramework.Core.Grid;
+﻿using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
 using TileFramework.Unity.Mapping;
 using UnityEngine;
@@ -121,11 +121,11 @@ namespace TileFramework.Unity.Debugging
 
 
             for (int y = bounds.Min.Y;
-                 y <= bounds.Max.Y;
+                 y < bounds.Max.Y;
                  y++)
             {
                 for (int x = bounds.Min.X;
-                     x <= bounds.Max.X;
+                     x < bounds.Max.X;
                      x++)
                 {
                     TileCoordinate coordinate =

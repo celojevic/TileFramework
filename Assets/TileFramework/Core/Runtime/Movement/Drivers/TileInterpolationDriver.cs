@@ -31,6 +31,8 @@ namespace TileFramework.Core.Movement
             float tilesPerSecond)
         {
             _speed = tilesPerSecond;
+
+            Progress = 1f;
         }
 
 

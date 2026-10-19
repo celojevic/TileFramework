@@ -13,13 +13,6 @@ namespace TileFramework.Unity.Installation
 
         private void Awake()
         {
-            TileAgent agent =
-                GetComponent<TileAgent>();
-
-            TilePresenter presenter =
-                GetComponent<TilePresenter>();
-
-
             if (_world == null)
             {
                 Debug.LogError(
@@ -38,6 +31,37 @@ namespace TileFramework.Unity.Installation
 
                 return;
             }
+
+
+            if (_world.Initialized)
+                Install();
+            else
+                _world.InitializedEvent += OnWorldInitialized;
+        }
+
+
+        private void OnDestroy()
+        {
+            if (_world != null)
+                _world.InitializedEvent -= OnWorldInitialized;
+        }
+
+
+        private void OnWorldInitialized()
+        {
+            _world.InitializedEvent -= OnWorldInitialized;
+
+            Install();
+        }
+
+
+        private void Install()
+        {
+            TileAgent agent =
+                GetComponent<TileAgent>();
+
+            TilePresenter presenter =
+                GetComponent<TilePresenter>();
 
 
             TileAgentFactory factory =

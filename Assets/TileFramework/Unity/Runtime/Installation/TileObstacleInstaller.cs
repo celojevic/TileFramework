@@ -8,6 +8,8 @@ namespace TileFramework.Unity.Installation
         [SerializeField]
         private TileWorld world;
 
+        private bool _occupied;
+
 
         private void Start()
         {
@@ -25,8 +27,20 @@ namespace TileFramework.Unity.Installation
             }
 
 
-            world.Occupancy.TryOccupy(
-                obstacle.Coordinate);
+            if (world.Occupancy == null)
+            {
+                Debug.LogError(
+                    "TileObstacleInstaller requires an initialized TileWorld.",
+                    this);
+
+                return;
+            }
+
+
+            // Only vacate on destroy if this obstacle actually claimed the tile.
+            _occupied =
+                world.Occupancy.TryOccupy(
+                    obstacle.Coordinate);
             
             
             Debug.Log($"Installed obstacle", this);
@@ -35,8 +49,12 @@ namespace TileFramework.Unity.Installation
 
         private void OnDestroy()
         {
-            if (world == null)
+            if (!_occupied ||
+                world == null ||
+                world.Occupancy == null)
+            {
                 return;
+            }
 
 
             TileObstacle obstacle =

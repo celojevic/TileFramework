@@ -143,6 +143,8 @@ namespace TileFramework.Unity
             if (path == null ||
                 !path.Success)
             {
+                MovementFailed?.Invoke();
+
                 return new MovementResult
                 {
                     Success = false,

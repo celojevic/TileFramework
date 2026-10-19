@@ -54,7 +54,74 @@ namespace TileFramework.Core.Tests
             var expanded = bounds.Expand(2);
 
             Assert.AreEqual(new TileCoordinate(-2, -2), expanded.Min);
-            Assert.AreEqual(new TileCoordinate(12, 12), expanded.Max);
+            Assert.AreEqual(new TileCoordinate(12, 12, 1), expanded.Max);
+        }
+
+        [Test]
+        public void Expand_PreservesDepth()
+        {
+            var bounds = new GridBounds(10, 10, 3);
+
+            var expanded = bounds.Expand(1);
+
+            Assert.AreEqual(bounds.Depth, expanded.Depth);
+            Assert.AreEqual(bounds.Min.Z, expanded.Min.Z);
+        }
+
+        [Test]
+        public void Intersects_OverlappingFlatBounds_ReturnsTrue()
+        {
+            var a = new GridBounds(
+                new TileCoordinate(0, 0),
+                new TileCoordinate(10, 10));
+
+            var b = new GridBounds(
+                new TileCoordinate(5, 5),
+                new TileCoordinate(15, 15));
+
+            Assert.IsTrue(a.Intersects(b));
+            Assert.IsTrue(b.Intersects(a));
+        }
+
+        [Test]
+        public void Intersects_FlatAndSingleLayerBounds_ReturnsTrue()
+        {
+            var flat = new GridBounds(
+                new TileCoordinate(0, 0),
+                new TileCoordinate(10, 10));
+
+            var layered = new GridBounds(10, 10);
+
+            Assert.IsTrue(flat.Intersects(layered));
+            Assert.IsTrue(layered.Intersects(flat));
+        }
+
+        [Test]
+        public void Intersects_DisjointBounds_ReturnsFalse()
+        {
+            var a = new GridBounds(
+                new TileCoordinate(0, 0),
+                new TileCoordinate(5, 5));
+
+            var b = new GridBounds(
+                new TileCoordinate(5, 0),
+                new TileCoordinate(10, 5));
+
+            Assert.IsFalse(a.Intersects(b));
+        }
+
+        [Test]
+        public void Intersects_DifferentLayers_ReturnsFalse()
+        {
+            var a = new GridBounds(
+                new TileCoordinate(0, 0, 0),
+                new TileCoordinate(5, 5, 1));
+
+            var b = new GridBounds(
+                new TileCoordinate(0, 0, 1),
+                new TileCoordinate(5, 5, 2));
+
+            Assert.IsFalse(a.Intersects(b));
         }
 
         [Test]
@@ -65,7 +132,7 @@ namespace TileFramework.Core.Tests
             var shrunk = bounds.Shrink(2);
 
             Assert.AreEqual(new TileCoordinate(2, 2), shrunk.Min);
-            Assert.AreEqual(new TileCoordinate(8, 8), shrunk.Max);
+            Assert.AreEqual(new TileCoordinate(8, 8, 1), shrunk.Max);
         }
 
         [Test]

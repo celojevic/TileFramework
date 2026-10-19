@@ -40,6 +40,8 @@ namespace TileFramework.Core.Math
         /// </summary>
         public int Size => Width * Height * System.Math.Max(Depth, 1);
 
+        private int LayerEnd => Depth > 0 ? Max.Z : Min.Z + 1;
+
         public GridBounds(TileCoordinate min, TileCoordinate max)
         {
             if (max.X < min.X)
@@ -110,11 +112,13 @@ namespace TileFramework.Core.Math
             return new GridBounds(
                 new TileCoordinate(
                     Min.X - amount,
-                    Min.Y - amount),
+                    Min.Y - amount,
+                    Min.Z),
 
                 new TileCoordinate(
                     Max.X + amount,
-                    Max.Y + amount)
+                    Max.Y + amount,
+                    Max.Z)
             );
         }
 
@@ -131,13 +135,15 @@ namespace TileFramework.Core.Math
         /// </summary>
         public bool Intersects(GridBounds other)
         {
+            // Zero-depth bounds are treated as a single layer,
+            // consistent with Size and Enumerate.
             return
                 Min.X < other.Max.X &&
                 Max.X > other.Min.X &&
                 Min.Y < other.Max.Y &&
                 Max.Y > other.Min.Y &&
-                Min.Z < other.Max.Z &&
-                Max.Z > other.Min.Z;
+                Min.Z < other.LayerEnd &&
+                LayerEnd > other.Min.Z;
         }
 
         /// <summary>
@@ -147,12 +153,14 @@ namespace TileFramework.Core.Math
         {
             var min = new TileCoordinate(
                 System.Math.Max(Min.X, other.Min.X),
-                System.Math.Max(Min.Y, other.Min.Y)
+                System.Math.Max(Min.Y, other.Min.Y),
+                System.Math.Max(Min.Z, other.Min.Z)
             );
 
             var max = new TileCoordinate(
                 System.Math.Min(Max.X, other.Max.X),
-                System.Math.Min(Max.Y, other.Max.Y)
+                System.Math.Min(Max.Y, other.Max.Y),
+                System.Math.Min(Max.Z, other.Max.Z)
             );
 
             return new GridBounds(min, max);
@@ -165,12 +173,14 @@ namespace TileFramework.Core.Math
         {
             var min = new TileCoordinate(
                 System.Math.Min(Min.X, other.Min.X),
-                System.Math.Min(Min.Y, other.Min.Y)
+                System.Math.Min(Min.Y, other.Min.Y),
+                System.Math.Min(Min.Z, other.Min.Z)
             );
 
             var max = new TileCoordinate(
                 System.Math.Max(Max.X, other.Max.X),
-                System.Math.Max(Max.Y, other.Max.Y)
+                System.Math.Max(Max.Y, other.Max.Y),
+                System.Math.Max(Max.Z, other.Max.Z)
             );
 
             return new GridBounds(min, max);
@@ -181,9 +191,7 @@ namespace TileFramework.Core.Math
         /// </summary>
         public IEnumerable<TileCoordinate> Enumerate()
         {
-            int layerEnd = Depth > 0 ? Max.Z : Min.Z + 1;
-
-            for (int z = Min.Z; z < layerEnd; z++)
+            for (int z = Min.Z; z < LayerEnd; z++)
             {
                 for (int y = Min.Y; y < Max.Y; y++)
                 {

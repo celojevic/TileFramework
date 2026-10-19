@@ -185,13 +185,21 @@ namespace TileFramework.Core.Pathfinding
                             continue;
                         }
 
-                        if (request.FootprintValidator != null &&
-                            !request.FootprintValidator.CanOccupy(
-                                grid,
-                                request.Occupancy,
-                                destination,
-                                request.Footprint,
-                                null))
+                        if (request.FootprintValidator != null)
+                        {
+                            if (!request.FootprintValidator.CanOccupy(
+                                    grid,
+                                    request.Occupancy,
+                                    destination,
+                                    request.Footprint,
+                                    request.TraversalMap))
+                            {
+                                continue;
+                            }
+                        }
+                        else if (!linkedNode.Walkable ||
+                                 (request.Occupancy != null &&
+                                  request.Occupancy.IsOccupied(destination)))
                         {
                             continue;
                         }

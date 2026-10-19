@@ -28,6 +28,16 @@ namespace TileFramework.Unity.Factories
                     settings);
 
 
+            // Start the driver on the tile the agent is placed on,
+            // rather than the default (0, 0).
+            if (world.Mapper != null)
+            {
+                driver.Initialize(
+                    world.Mapper.WorldToTile(
+                        agent.transform.position));
+            }
+
+
             TileMovementController controller =
                 new TileMovementController(
                     driver);

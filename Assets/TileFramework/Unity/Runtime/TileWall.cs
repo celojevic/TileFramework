@@ -1,5 +1,6 @@
 ﻿using UnityEngine;
 
+using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
 
 namespace TileFramework.Unity
@@ -28,6 +29,8 @@ namespace TileFramework.Unity
 
         [SerializeField]
         private float _wallHeight = 0.05f;
+
+        private ITraversalMap _registeredTraversal;
 
 
         private TileCoordinate From =>
@@ -83,24 +86,30 @@ namespace TileFramework.Unity
                 return;
             }
 
+            if (_registeredTraversal == _world.Traversal)
+                return;
+
+            Unregister();
+
             _world.Traversal.Block(
                 From,
                 To);
+
+            _registeredTraversal = _world.Traversal;
         }
 
 
         private void Unregister()
         {
-            if (_world == null ||
-                !_world.Initialized ||
-                _world.Traversal == null)
-            {
+            // Only remove a block this wall added itself.
+            if (_registeredTraversal == null)
                 return;
-            }
 
-            _world.Traversal.Unblock(
+            _registeredTraversal.Unblock(
                 From,
                 To);
+
+            _registeredTraversal = null;
         }
 
 
