@@ -18,6 +18,12 @@ namespace TileFramework.Unity
 
         private void Update()
         {
+            // The agent is initialized by an installer, which may run
+            // later than this component or fail. Ticking before then
+            // would throw every frame.
+            if (_agent.MovementSimulation == null)
+                return;
+
             _agent.Tick(
                 Time.deltaTime);
         }
