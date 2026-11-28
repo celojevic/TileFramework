@@ -74,6 +74,9 @@ namespace TileFramework.Unity.Debugging
         private Color _elevationColor = new(1f, 0.9f, 0.3f, 0.8f);
         
         
+        private GridMapperSettings _previewSettings;
+        private SquareGridWorldMapper _previewMapper;
+
         private void OnDrawGizmos()
         {
             if (!TryGetDrawContext(out GridDrawContext context))
@@ -298,19 +301,25 @@ namespace TileFramework.Unity.Debugging
                     mapper.Settings);
 
 
-            foreach (TileCoordinate coordinate in bounds.Enumerate())
+            Gizmos.color =
+                _occupiedColor;
+
+            // Plain loops: enumerating the bounds allocates an iterator
+            // on every repaint.
+            for (int y = bounds.Min.Y; y < bounds.Max.Y; y++)
             {
-                if (!context.Occupancy.IsOccupied(coordinate))
-                    continue;
+                for (int x = bounds.Min.X; x < bounds.Max.X; x++)
+                {
+                    TileCoordinate coordinate =
+                        new TileCoordinate(x, y);
 
+                    if (!context.Occupancy.IsOccupied(coordinate))
+                        continue;
 
-                Gizmos.color =
-                    _occupiedColor;
-
-
-                Gizmos.DrawCube(
-                    mapper.GetTileCenter(coordinate),
-                    tileSize);
+                    Gizmos.DrawCube(
+                        mapper.GetTileCenter(coordinate),
+                        tileSize);
+                }
             }
         }
 
@@ -333,14 +342,34 @@ namespace TileFramework.Unity.Debugging
                     new GridBounds(
                         _previewWidth,
                         _previewHeight),
-                    new SquareGridWorldMapper(
-                        _previewMapperSettings.CreateRuntime()));
+                    GetPreviewMapper());
 
                 return true;
             }
 
             context = default;
             return false;
+        }
+
+        /// <summary>
+        /// Mapper for the edit-mode preview. It is kept and refreshed
+        /// from the settings asset, rather than rebuilt on every repaint.
+        /// </summary>
+        private IGridWorldMapper GetPreviewMapper()
+        {
+            if (_previewMapper == null)
+            {
+                _previewSettings = new GridMapperSettings();
+                _previewMapper = new SquareGridWorldMapper(_previewSettings);
+            }
+
+            _previewSettings.Origin = _previewMapperSettings.Origin;
+            _previewSettings.TileSize = _previewMapperSettings.TileSize;
+            _previewSettings.CenterTiles = _previewMapperSettings.CenterTiles;
+            _previewSettings.Plane = _previewMapperSettings.Plane;
+            _previewSettings.ElevationStep = _previewMapperSettings.ElevationStep;
+
+            return _previewMapper;
         }
 
         private void DrawGridLines(GridDrawContext context)
@@ -393,19 +422,25 @@ namespace TileFramework.Unity.Debugging
             GridMapperSettings settings = mapper.Settings;
             Vector3 tileSize = GetTileGizmoSize(settings);
 
-            foreach (TileCoordinate coordinate in bounds.Enumerate())
+            for (int y = bounds.Min.Y; y < bounds.Max.Y; y++)
             {
-                if (!grid.TryGetNode(coordinate, out GridNode node))
-                    continue;
+                for (int x = bounds.Min.X; x < bounds.Max.X; x++)
+                {
+                    TileCoordinate coordinate =
+                        new TileCoordinate(x, y);
 
-                Gizmos.color =
-                    node.Walkable
-                        ? _walkableColor
-                        : _blockedColor;
+                    if (!grid.TryGetNode(coordinate, out GridNode node))
+                        continue;
 
-                Gizmos.DrawCube(
-                    mapper.GetTileCenter(coordinate),
-                    tileSize);
+                    Gizmos.color =
+                        node.Walkable
+                            ? _walkableColor
+                            : _blockedColor;
+
+                    Gizmos.DrawCube(
+                        mapper.GetTileCenter(coordinate),
+                        tileSize);
+                }
             }
         }
 

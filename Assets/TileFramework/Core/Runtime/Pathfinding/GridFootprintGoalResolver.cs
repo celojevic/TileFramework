@@ -40,25 +40,29 @@ namespace TileFramework.Core.Pathfinding
             IFootprintValidator<TNode> validator,
             out TileCoordinate anchor)
         {
-            IReadOnlyList<TileCoordinate> candidates =
-                GetCandidates(
-                    destination,
-                    footprint);
-
-            foreach (TileCoordinate candidate in candidates)
+            // Same order as GetCandidates, without building the list.
+            for (int y = 0; y < footprint.Height; y++)
             {
-                if (!validator.CanOccupy(
-                        grid,
-                        occupancy,
-                        candidate,
-                        footprint,
-                        traversal))
+                for (int x = 0; x < footprint.Width; x++)
                 {
-                    continue;
-                }
+                    TileCoordinate candidate =
+                        new TileCoordinate(
+                            destination.X - x,
+                            destination.Y - y);
 
-                anchor = candidate;
-                return true;
+                    if (!validator.CanOccupy(
+                            grid,
+                            occupancy,
+                            candidate,
+                            footprint,
+                            traversal))
+                    {
+                        continue;
+                    }
+
+                    anchor = candidate;
+                    return true;
+                }
             }
 
             anchor = default;
