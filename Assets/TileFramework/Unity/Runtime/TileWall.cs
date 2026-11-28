@@ -202,37 +202,46 @@ namespace TileFramework.Unity
             Vector3 midpoint =
                 (from + to) * 0.5f;
 
-            Vector3 direction =
-                to - from;
+            int dx =
+                Mathf.Abs(_to.x - _from.x);
 
-            float length =
-                direction.magnitude;
-
-            if (length <= 0f)
-                return;
-
-            bool alongX =
-                Mathf.Abs(_to.x - _from.x) >=
+            int dy =
                 Mathf.Abs(_to.y - _from.y);
 
-            Vector3 size;
+            if (dx == 0 && dy == 0)
+                return;
 
-            if (_world.Mapper.Settings.Plane == GridPlane.XY)
+            Vector2 tileSize =
+                _world.Mapper.Settings.TileSize;
+
+            // The wall lies on the edge the two tiles share, so it runs
+            // across the line between their centres, not along it.
+            float sizeAlongGridX;
+            float sizeAlongGridY;
+
+            if (dx != 0 && dy == 0)
             {
-                // Grid Y maps to world Y; height is along world Z.
-                size =
-                    alongX
-                        ? new Vector3(length, _wallThickness, _wallHeight)
-                        : new Vector3(_wallThickness, length, _wallHeight);
+                sizeAlongGridX = _wallThickness;
+                sizeAlongGridY = tileSize.y;
+            }
+            else if (dx == 0)
+            {
+                sizeAlongGridX = tileSize.x;
+                sizeAlongGridY = _wallThickness;
             }
             else
             {
-                // Grid Y maps to world Z; height is along world Y.
-                size =
-                    alongX
-                        ? new Vector3(length, _wallHeight, _wallThickness)
-                        : new Vector3(_wallThickness, _wallHeight, length);
+                // Diagonal: mark the corner the two tiles touch at.
+                sizeAlongGridX = _wallThickness * 2f;
+                sizeAlongGridY = _wallThickness * 2f;
             }
+
+            // Grid Y maps to world Y on the XY plane (height along Z),
+            // and to world Z otherwise (height along Y).
+            Vector3 size =
+                _world.Mapper.Settings.Plane == GridPlane.XY
+                    ? new Vector3(sizeAlongGridX, sizeAlongGridY, _wallHeight)
+                    : new Vector3(sizeAlongGridX, _wallHeight, sizeAlongGridY);
 
             Gizmos.color =
                 _blocked

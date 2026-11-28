@@ -168,18 +168,23 @@ namespace TileFramework.Unity
                     to,
                     0.75f);
 
+            // Rotate within the grid plane, so the arrow head stays flat
+            // on XY grids as well as XZ ones.
+            Vector3 planeNormal =
+                _world.Mapper.Settings.Plane == Mapping.GridPlane.XY
+                    ? Vector3.forward
+                    : Vector3.up;
+
             Vector3 right =
-                Quaternion.Euler(
-                    0f,
+                Quaternion.AngleAxis(
                     150f,
-                    0f) *
+                    planeNormal) *
                 direction;
 
             Vector3 left =
-                Quaternion.Euler(
-                    0f,
+                Quaternion.AngleAxis(
                     -150f,
-                    0f) *
+                    planeNormal) *
                 direction;
 
             Gizmos.DrawLine(

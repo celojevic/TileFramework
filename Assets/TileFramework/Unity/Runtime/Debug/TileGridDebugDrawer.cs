@@ -69,6 +69,9 @@ namespace TileFramework.Unity.Debugging
 
         [SerializeField]
         private float _terrainGizmoHeight = 0.05f;
+
+        [SerializeField]
+        private Color _elevationColor = new(1f, 0.9f, 0.3f, 0.8f);
         
         
         private void OnDrawGizmos()
@@ -118,6 +121,8 @@ namespace TileFramework.Unity.Debugging
 
             Vector2 tileSize = _world.Mapper.Settings.TileSize;
             float elevationStep = _world.Mapper.Settings.ElevationStep;
+
+            Gizmos.color = _elevationColor;
 
 
             for (int y = bounds.Min.Y;
@@ -173,16 +178,21 @@ namespace TileFramework.Unity.Debugging
 
             if (worldHeight > 0f)
             {
+                // Columns rise from the grid's ground level, which is the
+                // mapper origin rather than world zero.
+                float groundY =
+                    center.y - worldHeight;
+
                 Vector3 basePosition =
                     new Vector3(
                         center.x,
-                        0f,
+                        groundY,
                         center.z);
 
                 Vector3 columnCenter =
                     new Vector3(
                         center.x,
-                        worldHeight * 0.5f,
+                        groundY + worldHeight * 0.5f,
                         center.z);
 
 
@@ -340,39 +350,39 @@ namespace TileFramework.Unity.Debugging
             GridBounds bounds = context.Bounds;
             IGridWorldMapper mapper = context.Mapper;
 
+            GridMapperSettings settings = mapper.Settings;
+
             for (int x = bounds.Min.X; x <= bounds.Max.X; x++)
             {
-                Vector3 start =
-                    mapper.GetTileCorner(
-                        new TileCoordinate(
-                            x,
-                            bounds.Min.Y));
-
-                Vector3 end =
-                    mapper.GetTileCorner(
-                        new TileCoordinate(
-                            x,
-                            bounds.Max.Y));
-
-                Gizmos.DrawLine(start, end);
+                Gizmos.DrawLine(
+                    GetGroundCorner(settings, x, bounds.Min.Y),
+                    GetGroundCorner(settings, x, bounds.Max.Y));
             }
 
             for (int y = bounds.Min.Y; y <= bounds.Max.Y; y++)
             {
-                Vector3 start =
-                    mapper.GetTileCorner(
-                        new TileCoordinate(
-                            bounds.Min.X,
-                            y));
-
-                Vector3 end =
-                    mapper.GetTileCorner(
-                        new TileCoordinate(
-                            bounds.Max.X,
-                            y));
-
-                Gizmos.DrawLine(start, end);
+                Gizmos.DrawLine(
+                    GetGroundCorner(settings, bounds.Min.X, y),
+                    GetGroundCorner(settings, bounds.Max.X, y));
             }
+        }
+
+        /// <summary>
+        /// Tile corner at ground level. The mapper's corner includes the
+        /// tile's elevation, which would give each end of a grid line a
+        /// different height and tilt the line.
+        /// </summary>
+        private static Vector3 GetGroundCorner(
+            GridMapperSettings settings,
+            int x,
+            int y)
+        {
+            float gridX = x * settings.TileSize.x;
+            float gridY = y * settings.TileSize.y;
+
+            return settings.Plane == GridPlane.XY
+                ? settings.Origin + new Vector3(gridX, gridY, 0f)
+                : settings.Origin + new Vector3(gridX, 0f, gridY);
         }
 
         private void DrawTileStates(GridDrawContext context)
