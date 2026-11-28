@@ -69,19 +69,23 @@ namespace TileFramework.Core.Grid
             _nodes =
                 new GridNode[Width, Height];
 
-            foreach (var coordinate in bounds.Enumerate())
+            // The grid is two-dimensional. Enumerating the bounds would
+            // visit every layer and leave each node with the last layer's
+            // Z, which no request coordinate would ever match.
+            for (int y = 0; y < Height; y++)
             {
-                int x =
-                    coordinate.X - _minX;
-
-                int y =
-                    coordinate.Y - _minY;
-
-                _nodes[x, y] =
-                    new GridNode(coordinate)
-                    {
-                        Owner = this
-                    };
+                for (int x = 0; x < Width; x++)
+                {
+                    _nodes[x, y] =
+                        new GridNode(
+                            new TileCoordinate(
+                                _minX + x,
+                                _minY + y,
+                                bounds.Min.Z))
+                        {
+                            Owner = this
+                        };
+                }
             }
 
             _offsets =

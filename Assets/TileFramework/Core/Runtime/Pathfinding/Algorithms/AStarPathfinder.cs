@@ -47,7 +47,15 @@ namespace TileFramework.Core.Pathfinding
             PriorityQueue<PathNode> open = new PriorityQueue<PathNode>();
             Dictionary<TileCoordinate, PathNode> nodes = new Dictionary<TileCoordinate, PathNode>();
 
-            PathNode startNode = GetNode(nodes, request.Start);
+            // Search in the grid's own coordinates, so a request made on
+            // a different layer (Z) still reaches its goal.
+            TileCoordinate start =
+                grid.GetNode(request.Start).Coordinate;
+
+            TileCoordinate goal =
+                grid.GetNode(request.Goal).Coordinate;
+
+            PathNode startNode = GetNode(nodes, start);
 
             float heuristicScale =
                 System.Math.Max(
@@ -61,8 +69,8 @@ namespace TileFramework.Core.Pathfinding
                     : heuristicScale *
                       HeuristicResolver.Calculate(
                           request.Heuristic,
-                          request.Start,
-                          request.Goal);
+                          start,
+                          goal);
 
             open.Enqueue(startNode, startNode.F);
 
@@ -70,7 +78,7 @@ namespace TileFramework.Core.Pathfinding
             {
                 PathNode current = open.Dequeue();
 
-                if (current.Coordinate == request.Goal)
+                if (current.Coordinate == goal)
                 {
                     return BuildPath(current);
                 }
@@ -137,7 +145,7 @@ namespace TileFramework.Core.Pathfinding
                               HeuristicResolver.Calculate(
                                   request.Heuristic,
                                   neighbor.Coordinate,
-                                  request.Goal);
+                                  goal);
 
 
                     if (open.Contains(neighborNode))

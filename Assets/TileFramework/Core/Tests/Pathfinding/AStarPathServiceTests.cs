@@ -415,5 +415,52 @@ namespace TileFramework.Tests.Pathfinding
                 path.Cost,
                 0.001f);
         }
+
+        [Test]
+        public void FindPath_LayeredBounds_FindsPath()
+        {
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    new SquareGrid(
+                        new GridBounds(4, 4, 3)),
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    new OccupancyMap());
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(3, 3));
+
+            Assert.IsTrue(
+                path.Success);
+
+            Assert.AreEqual(
+                7,
+                path.Length);
+        }
+
+
+        [Test]
+        public void FindPath_GoalOnOtherLayer_StillFindsPath()
+        {
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    new SquareGrid(
+                        new GridBounds(4, 4)),
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    new OccupancyMap());
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(3, 0, 2));
+
+            Assert.IsTrue(
+                path.Success);
+        }
     }
 }

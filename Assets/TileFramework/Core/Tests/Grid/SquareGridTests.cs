@@ -256,5 +256,18 @@ namespace TileFramework.Core.Tests.Grid
                 0.25f,
                 grid.MinimumCost);
         }
+
+        [Test]
+        public void LayeredBounds_NodesStayOnFirstLayer()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3, 2));
+
+            Assert.AreEqual(
+                new TileCoordinate(1, 1, 0),
+                grid.GetNode(
+                    new TileCoordinate(1, 1)).Coordinate);
+        }
     }
 }
