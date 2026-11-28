@@ -29,6 +29,20 @@ namespace TileFramework.Core.Pathfinding
         }
 
 
+        /// <summary>
+        /// Returns the node to its unvisited state so it can be reused
+        /// by the next search.
+        /// </summary>
+        internal void Reset()
+        {
+            Parent = null;
+            G = float.PositiveInfinity;
+            H = 0f;
+            Closed = false;
+            QueueIndex = -1;
+        }
+
+
         public override string ToString()
         {
             return Coordinate.ToString();

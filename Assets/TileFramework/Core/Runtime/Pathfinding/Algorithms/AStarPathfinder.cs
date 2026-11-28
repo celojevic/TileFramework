@@ -20,6 +20,25 @@ namespace TileFramework.Core.Pathfinding
         // Cheapest possible cost from each link's exit to the goal.
         private readonly List<float> _linkRemaining = new List<float>();
 
+        // Grids up to this many tiles keep one reusable node per tile
+        // in a flat array. Larger grids fall back to a dictionary so an
+        // occasional search does not pin a huge array in memory.
+        private const int MaxDenseTiles = 1 << 20;
+
+        private readonly List<TNode> _neighbors = new List<TNode>(8);
+        private readonly PriorityQueue<PathNode> _open = new PriorityQueue<PathNode>();
+
+        private readonly Dictionary<TileCoordinate, PathNode> _sparseNodes =
+            new Dictionary<TileCoordinate, PathNode>();
+
+        private PathNode[] _nodes;
+        private int[] _stamps;
+        private int _searchId;
+        private bool _dense;
+        private int _minX;
+        private int _minY;
+        private int _width;
+
         private HeuristicType _heuristic;
         private float _heuristicScale;
         private TileCoordinate _heuristicGoal;
@@ -63,9 +82,12 @@ namespace TileFramework.Core.Pathfinding
                 }
             }
 
-            List<TNode> neighbors = new List<TNode>(8);
-            PriorityQueue<PathNode> open = new PriorityQueue<PathNode>();
-            Dictionary<TileCoordinate, PathNode> nodes = new Dictionary<TileCoordinate, PathNode>();
+            List<TNode> neighbors = _neighbors;
+            PriorityQueue<PathNode> open = _open;
+
+            open.Clear();
+
+            BeginSearch(grid.Bounds);
 
             // Search in the grid's own coordinates, so a request made on
             // a different layer (Z) still reaches its goal.
@@ -75,7 +97,7 @@ namespace TileFramework.Core.Pathfinding
             TileCoordinate goal =
                 grid.GetNode(request.Goal).Coordinate;
 
-            PathNode startNode = GetNode(nodes, start);
+            PathNode startNode = GetNode(start);
 
             float heuristicScale =
                 System.Math.Max(
@@ -136,9 +158,7 @@ namespace TileFramework.Core.Pathfinding
 
 
                     PathNode neighborNode =
-                        GetNode(
-                            nodes,
-                            neighbor.Coordinate);
+                        GetNode(neighbor.Coordinate);
 
 
                     if (neighborNode.Closed)
@@ -237,9 +257,7 @@ namespace TileFramework.Core.Pathfinding
                         }
 
                         PathNode linkNode =
-                            GetNode(
-                                nodes,
-                                destination);
+                            GetNode(destination);
 
                         if (linkNode.Closed)
                             continue;
@@ -452,16 +470,82 @@ namespace TileFramework.Core.Pathfinding
             return best;
         }
 
-        private static PathNode GetNode(
-            Dictionary<TileCoordinate, PathNode> nodes,
+        /// <summary>
+        /// Points the node storage at this search's grid and invalidates
+        /// everything the previous search left behind.
+        /// </summary>
+        private void BeginSearch(
+            GridBounds bounds)
+        {
+            long tileCount =
+                (long)bounds.Width * bounds.Height;
+
+            _dense =
+                tileCount > 0 &&
+                tileCount <= MaxDenseTiles;
+
+            if (!_dense)
+            {
+                _sparseNodes.Clear();
+                return;
+            }
+
+            if (_nodes == null ||
+                _nodes.Length != tileCount ||
+                _minX != bounds.Min.X ||
+                _minY != bounds.Min.Y ||
+                _width != bounds.Width)
+            {
+                _nodes = new PathNode[tileCount];
+                _stamps = new int[tileCount];
+                _searchId = 0;
+
+                _minX = bounds.Min.X;
+                _minY = bounds.Min.Y;
+                _width = bounds.Width;
+            }
+
+            // A node belongs to this search only if its stamp matches,
+            // so nothing has to be cleared between searches.
+            _searchId++;
+
+            if (_searchId == int.MaxValue)
+            {
+                System.Array.Clear(_stamps, 0, _stamps.Length);
+                _searchId = 1;
+            }
+        }
+
+        private PathNode GetNode(
             TileCoordinate coordinate)
         {
-            PathNode node;
+            if (!_dense)
+            {
+                if (!_sparseNodes.TryGetValue(coordinate, out PathNode sparse))
+                {
+                    sparse = new PathNode(coordinate);
+                    _sparseNodes.Add(coordinate, sparse);
+                }
 
-            if (!nodes.TryGetValue(coordinate, out node))
+                return sparse;
+            }
+
+            int index =
+                (coordinate.Y - _minY) * _width +
+                (coordinate.X - _minX);
+
+            PathNode node = _nodes[index];
+
+            if (node == null)
             {
                 node = new PathNode(coordinate);
-                nodes.Add(coordinate, node);
+                _nodes[index] = node;
+                _stamps[index] = _searchId;
+            }
+            else if (_stamps[index] != _searchId)
+            {
+                node.Reset();
+                _stamps[index] = _searchId;
             }
 
             return node;

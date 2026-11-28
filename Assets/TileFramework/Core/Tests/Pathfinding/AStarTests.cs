@@ -1771,5 +1771,68 @@ namespace TileFramework.Core.Tests.Pathfinding
                 path.Cost,
                 0.0001f);
         }
+
+        [Test]
+        public void FindPath_OnePathfinderAcrossDifferentGrids_DoesNotLeakState()
+        {
+            AStarPathfinder<GridNode> pathfinder =
+                new AStarPathfinder<GridNode>();
+
+            SquareGrid small =
+                new SquareGrid(
+                    new GridBounds(5, 5));
+
+            SquareGrid wide =
+                new SquareGrid(
+                    new GridBounds(
+                        new TileCoordinate(-4, -2),
+                        new TileCoordinate(4, 1)));
+
+            Path first =
+                pathfinder.FindPath(
+                    CreateRequest(
+                        small,
+                        new TileCoordinate(0, 0),
+                        new TileCoordinate(4, 4)));
+
+            Path second =
+                pathfinder.FindPath(
+                    CreateRequest(
+                        wide,
+                        new TileCoordinate(-4, -2),
+                        new TileCoordinate(3, 0)));
+
+            small.GetNode(new TileCoordinate(1, 0)).Walkable = false;
+            small.GetNode(new TileCoordinate(0, 1)).Walkable = false;
+
+            Path blocked =
+                pathfinder.FindPath(
+                    CreateRequest(
+                        small,
+                        new TileCoordinate(0, 0),
+                        new TileCoordinate(4, 4)));
+
+            small.GetNode(new TileCoordinate(1, 0)).Walkable = true;
+
+            Path reopened =
+                pathfinder.FindPath(
+                    CreateRequest(
+                        small,
+                        new TileCoordinate(0, 0),
+                        new TileCoordinate(4, 4)));
+
+            Assert.IsTrue(first.Success);
+            Assert.AreEqual(8f, first.Cost, 0.0001f);
+
+            Assert.IsTrue(second.Success);
+            Assert.AreEqual(9f, second.Cost, 0.0001f);
+
+            Assert.IsFalse(blocked.Success);
+
+            Assert.IsTrue(reopened.Success);
+            Assert.AreEqual(8f, reopened.Cost, 0.0001f);
+            Assert.AreEqual(new TileCoordinate(0, 0), reopened.Nodes[0]);
+            Assert.AreEqual(new TileCoordinate(4, 4), reopened.Nodes[^1]);
+        }
     }
 }
