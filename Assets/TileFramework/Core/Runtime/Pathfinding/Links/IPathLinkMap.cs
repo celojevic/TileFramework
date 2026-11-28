@@ -8,6 +8,11 @@ namespace TileFramework.Core.Pathfinding
         IReadOnlyList<IPathLink> GetLinks(
             TileCoordinate coordinate);
 
+        /// <summary>
+        /// Every link in the map, each listed once.
+        /// </summary>
+        IReadOnlyList<IPathLink> AllLinks { get; }
+
         void Add(
             IPathLink link);
 

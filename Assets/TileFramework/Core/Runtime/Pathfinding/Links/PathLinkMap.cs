@@ -14,6 +14,14 @@ namespace TileFramework.Core.Pathfinding
                     List<IPathLink>>();
 
 
+        private readonly List<IPathLink> _allLinks =
+            new List<IPathLink>();
+
+
+        public IReadOnlyList<IPathLink> AllLinks =>
+            _allLinks;
+
+
         public IReadOnlyList<IPathLink> GetLinks(
             TileCoordinate coordinate)
         {
@@ -31,6 +39,8 @@ namespace TileFramework.Core.Pathfinding
         public void Add(
             IPathLink link)
         {
+            _allLinks.Add(link);
+
             AddLink(
                 link.From,
                 link);
@@ -47,6 +57,8 @@ namespace TileFramework.Core.Pathfinding
         public void Remove(
             IPathLink link)
         {
+            _allLinks.Remove(link);
+
             RemoveLink(
                 link.From,
                 link);

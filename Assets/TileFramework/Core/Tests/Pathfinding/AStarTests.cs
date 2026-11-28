@@ -1605,6 +1605,171 @@ namespace TileFramework.Core.Tests.Pathfinding
         }
 
         #endregion
-        
+
+        private static AStarPathService<GridNode> CreateLinkService(
+            SquareGrid grid,
+            IPathLinkMap links)
+        {
+            return new AStarPathService<GridNode>(
+                grid,
+                new AStarPathfinder<GridNode>(),
+                HeuristicType.Manhattan,
+                new DefaultMovementRule<GridNode>(),
+                new OccupancyMap(),
+                new GridFootprintValidator<GridNode>(),
+                new TraversalMap(),
+                links);
+        }
+
+
+        [Test]
+        public void FindPath_ChainedPathLinks_ReturnsCheapestPath()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(30, 3),
+                    NeighborMode.Orthogonal);
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            links.Add(
+                new PathLink(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(10, 0),
+                    1f));
+
+            links.Add(
+                new PathLink(
+                    new TileCoordinate(11, 0),
+                    new TileCoordinate(29, 0),
+                    1f));
+
+            Path path =
+                CreateLinkService(grid, links)
+                    .FindPath(
+                        new TileCoordinate(0, 0),
+                        new TileCoordinate(29, 0));
+
+            Assert.IsTrue(
+                path.Success);
+
+            // link, one step, link
+            Assert.AreEqual(
+                3f,
+                path.Cost,
+                0.0001f);
+        }
+
+
+        [Test]
+        public void FindPath_LinkBehindStart_IsStillUsedWhenCheaper()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(30, 3),
+                    NeighborMode.Orthogonal);
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            // Entry lies in the opposite direction from the goal.
+            links.Add(
+                new PathLink(
+                    new TileCoordinate(2, 0),
+                    new TileCoordinate(29, 0),
+                    1f));
+
+            Path path =
+                CreateLinkService(grid, links)
+                    .FindPath(
+                        new TileCoordinate(5, 0),
+                        new TileCoordinate(29, 0));
+
+            Assert.IsTrue(
+                path.Success);
+
+            Assert.AreEqual(
+                4f,
+                path.Cost,
+                0.0001f);
+        }
+
+
+        [Test]
+        public void FindPath_EmptyLinkMap_MatchesSearchWithoutLinks()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(12, 12),
+                    NeighborMode.Orthogonal);
+
+            grid.GetNode(new TileCoordinate(5, 5)).Walkable = false;
+            grid.GetNode(new TileCoordinate(5, 6)).Walkable = false;
+
+            Path withMap =
+                CreateLinkService(grid, new PathLinkMap())
+                    .FindPath(
+                        new TileCoordinate(0, 5),
+                        new TileCoordinate(11, 5));
+
+            Path withoutMap =
+                CreateLinkService(grid, null)
+                    .FindPath(
+                        new TileCoordinate(0, 5),
+                        new TileCoordinate(11, 5));
+
+            Assert.IsTrue(
+                withMap.Success);
+
+            Assert.AreEqual(
+                withoutMap.Cost,
+                withMap.Cost,
+                0.0001f);
+        }
+
+
+        [Test]
+        public void FindPath_ManyPathLinks_StillReturnsCheapestPath()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(40, 40),
+                    NeighborMode.Orthogonal);
+
+            PathLinkMap links =
+                new PathLinkMap();
+
+            // More links than the estimate handles, which switches the
+            // search to no estimate at all.
+            for (int i = 0; i < 20; i++)
+            {
+                links.Add(
+                    new PathLink(
+                        new TileCoordinate(i, 20),
+                        new TileCoordinate(i, 30),
+                        5f));
+            }
+
+            links.Add(
+                new PathLink(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(39, 39),
+                    2f));
+
+            Path path =
+                CreateLinkService(grid, links)
+                    .FindPath(
+                        new TileCoordinate(1, 0),
+                        new TileCoordinate(39, 39));
+
+            Assert.IsTrue(
+                path.Success);
+
+            Assert.AreEqual(
+                3f,
+                path.Cost,
+                0.0001f);
+        }
     }
 }

@@ -8,8 +8,27 @@ namespace TileFramework.Core.Pathfinding
         IPathfinder<TNode>
         where TNode : IGridNode
     {
-        
-        
+        // Past this many one-way hops the per-node cost of considering
+        // every link outweighs what the estimate saves, so the search
+        // falls back to no estimate (Dijkstra).
+        private const int MaxHeuristicLinks = 32;
+
+        private readonly List<TileCoordinate> _linkEntries = new List<TileCoordinate>();
+        private readonly List<TileCoordinate> _linkExits = new List<TileCoordinate>();
+        private readonly List<float> _linkCosts = new List<float>();
+
+        // Cheapest possible cost from each link's exit to the goal.
+        private readonly List<float> _linkRemaining = new List<float>();
+
+        private HeuristicType _heuristic;
+        private float _heuristicScale;
+        private TileCoordinate _heuristicGoal;
+        private bool _heuristicEnabled;
+
+        /// <remarks>
+        /// A pathfinder keeps working state between calls, so use one
+        /// instance per thread.
+        /// </remarks>
         public Path FindPath(PathRequest<TNode> request)
         {
             IGrid<TNode> grid = request.Grid;
@@ -64,14 +83,12 @@ namespace TileFramework.Core.Pathfinding
                     request.HeuristicScale);
 
             startNode.G = 0f;
-            startNode.H =
-                request.PathLinks != null
-                    ? 0f
-                    : heuristicScale *
-                      HeuristicResolver.Calculate(
-                          request.Heuristic,
-                          start,
-                          goal);
+            PrepareHeuristic(
+                request,
+                goal,
+                heuristicScale);
+
+            startNode.H = Estimate(start);
 
             open.Enqueue(startNode, startNode.F);
 
@@ -142,13 +159,7 @@ namespace TileFramework.Core.Pathfinding
                     neighborNode.Parent = current;
                     neighborNode.G = newCost;
                     neighborNode.H =
-                        request.PathLinks != null
-                            ? 0f
-                            : heuristicScale *
-                              HeuristicResolver.Calculate(
-                                  request.Heuristic,
-                                  neighbor.Coordinate,
-                                  goal);
+                        Estimate(neighbor.Coordinate);
 
 
                     if (open.Contains(neighborNode))
@@ -203,6 +214,9 @@ namespace TileFramework.Core.Pathfinding
                             continue;
                         }
 
+                        destination =
+                            linkedNode.Coordinate;
+
                         if (request.FootprintValidator != null)
                         {
                             if (!request.FootprintValidator.CanOccupy(
@@ -241,7 +255,7 @@ namespace TileFramework.Core.Pathfinding
 
                         linkNode.G = newCost;
 
-                        linkNode.H = 0f;
+                        linkNode.H = Estimate(destination);
 
                         if (open.Contains(linkNode))
                         {
@@ -310,6 +324,132 @@ namespace TileFramework.Core.Pathfinding
             }
 
             return true;
+        }
+
+        /// <summary>
+        /// Sets up the distance estimate for one search.
+        /// </summary>
+        /// <remarks>
+        /// A link can beat the straight-line distance, so the plain
+        /// heuristic is too high as soon as links exist. Rather than
+        /// dropping the estimate, each link is treated as a shortcut:
+        /// the estimate becomes the cheapest of going straight to the
+        /// goal or going to any link, crossing it, and continuing from
+        /// its far end (possibly through further links).
+        /// </remarks>
+        private void PrepareHeuristic(
+            PathRequest<TNode> request,
+            TileCoordinate goal,
+            float scale)
+        {
+            _heuristic = request.Heuristic;
+            _heuristicScale = scale;
+            _heuristicGoal = goal;
+            _heuristicEnabled = true;
+
+            _linkEntries.Clear();
+            _linkExits.Clear();
+            _linkCosts.Clear();
+            _linkRemaining.Clear();
+
+            if (request.PathLinks == null)
+                return;
+
+            IReadOnlyList<IPathLink> links =
+                request.PathLinks.AllLinks;
+
+            for (int i = 0; i < links.Count; i++)
+            {
+                IPathLink link = links[i];
+
+                if (!link.CanTraverse)
+                    continue;
+
+                AddHop(link.From, link.To, link.Cost);
+
+                if (link.IsBidirectional)
+                    AddHop(link.To, link.From, link.Cost);
+            }
+
+            if (_linkEntries.Count > MaxHeuristicLinks)
+            {
+                _heuristicEnabled = false;
+                _linkEntries.Clear();
+                return;
+            }
+
+            // Relax until stable: the best continuation from one link's
+            // exit may itself run through another link.
+            bool changed = true;
+
+            for (int pass = 0;
+                 changed && pass < _linkEntries.Count;
+                 pass++)
+            {
+                changed = false;
+
+                for (int i = 0; i < _linkEntries.Count; i++)
+                {
+                    for (int j = 0; j < _linkEntries.Count; j++)
+                    {
+                        float through =
+                            Distance(_linkExits[i], _linkEntries[j]) +
+                            _linkCosts[j] +
+                            _linkRemaining[j];
+
+                        if (through < _linkRemaining[i])
+                        {
+                            _linkRemaining[i] = through;
+                            changed = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        private void AddHop(
+            TileCoordinate entry,
+            TileCoordinate exit,
+            float cost)
+        {
+            _linkEntries.Add(entry);
+            _linkExits.Add(exit);
+            _linkCosts.Add(cost);
+            _linkRemaining.Add(Distance(exit, _heuristicGoal));
+        }
+
+        private float Distance(
+            TileCoordinate from,
+            TileCoordinate to)
+        {
+            return _heuristicScale *
+                   HeuristicResolver.Calculate(
+                       _heuristic,
+                       from,
+                       to);
+        }
+
+        private float Estimate(
+            TileCoordinate from)
+        {
+            if (!_heuristicEnabled)
+                return 0f;
+
+            float best =
+                Distance(from, _heuristicGoal);
+
+            for (int i = 0; i < _linkEntries.Count; i++)
+            {
+                float through =
+                    Distance(from, _linkEntries[i]) +
+                    _linkCosts[i] +
+                    _linkRemaining[i];
+
+                if (through < best)
+                    best = through;
+            }
+
+            return best;
         }
 
         private static PathNode GetNode(
