@@ -19,6 +19,8 @@ namespace TileFramework.Unity.Input
 
         private IGridWorldMapper _mapper;
 
+        private bool _reportedMissingSetup;
+
 
         public void Initialize(
             IGridWorldMapper mapper)
@@ -29,34 +31,11 @@ namespace TileFramework.Unity.Input
 
         private void Update()
         {
-            if (_mapper == null)
-            {
-                Debug.LogError(
-                    "Tile3DClickMover has no mapper.");
-
-                return;
-            }
-
-
-            if (_camera == null)
-            {
-                Debug.LogError(
-                    "Tile3DClickMover has no camera.");
-
-                return;
-            }
-
-
-            if (_agent == null)
-            {
-                Debug.LogError(
-                    "Tile3DClickMover has no agent.");
-
-                return;
-            }
-
-
             if (!UnityEngine.Input.GetMouseButtonDown(0))
+                return;
+
+
+            if (!IsReady())
                 return;
 
 
@@ -69,6 +48,34 @@ namespace TileFramework.Unity.Input
 
             _agent.MoveTo(
                 tile);
+        }
+
+
+        /// <summary>
+        /// Checks the references a click needs, reporting what is
+        /// missing once instead of on every frame.
+        /// </summary>
+        private bool IsReady()
+        {
+            string missing =
+                _mapper == null ? "mapper" :
+                _camera == null ? "camera" :
+                _agent == null ? "agent" :
+                null;
+
+            if (missing == null)
+                return true;
+
+            if (!_reportedMissingSetup)
+            {
+                _reportedMissingSetup = true;
+
+                Debug.LogError(
+                    $"Tile3DClickMover has no {missing}.",
+                    this);
+            }
+
+            return false;
         }
 
 
