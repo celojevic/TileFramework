@@ -232,7 +232,29 @@ namespace TileFramework.Core.Tests.Grid
                 3,
                 neighbors.Count);
         }
-        
-    }
 
+        [Test]
+        public void MinimumCost_TracksCheapestAssignedCost()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(3, 3));
+
+            Assert.AreEqual(
+                1f,
+                grid.MinimumCost);
+
+            grid.GetNode(
+                    new TileCoordinate(1, 1))
+                .Cost = 0.25f;
+
+            grid.GetNode(
+                    new TileCoordinate(2, 2))
+                .Cost = 5f;
+
+            Assert.AreEqual(
+                0.25f,
+                grid.MinimumCost);
+        }
+    }
 }

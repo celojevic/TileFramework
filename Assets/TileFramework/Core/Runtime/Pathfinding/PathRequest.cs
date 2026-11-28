@@ -14,6 +14,14 @@ namespace TileFramework.Core.Pathfinding
 
         public HeuristicType Heuristic { get; set; } = HeuristicType.Manhattan;
 
+        /// <summary>
+        /// Multiplier applied to the heuristic. Set it to the cheapest
+        /// cost of entering a tile; the heuristics assume a cost of 1
+        /// and overestimate (giving non-shortest paths) when tiles are
+        /// cheaper than that.
+        /// </summary>
+        public float HeuristicScale { get; set; } = 1f;
+
         public IMovementRule<TNode> MovementRule { get; set; } = new DefaultMovementRule<TNode>();
 
         public IOccupancyMap Occupancy { get; set; } = new OccupancyMap();

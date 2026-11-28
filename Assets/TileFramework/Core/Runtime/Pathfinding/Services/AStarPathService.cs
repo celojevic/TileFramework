@@ -160,6 +160,10 @@ namespace TileFramework.Core.Pathfinding
                     Start = start,
                     Goal = goal,
                     Heuristic = _heuristic,
+                    HeuristicScale =
+                        _grid is ICostBounds bounds
+                            ? bounds.MinimumCost
+                            : 1f,
                     MovementRule = _movementRule,
                     Occupancy = _occupancy,
                     Footprint = footprint,

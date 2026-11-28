@@ -377,5 +377,43 @@ namespace TileFramework.Tests.Pathfinding
                 new TileCoordinate(1, 2),
                 path.End);
         }
+
+        [Test]
+        public void FindPath_TilesCheaperThanOne_StillReturnsCheapestPath()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 2));
+
+            // A cheap upper row makes the detour (0.1 + 0.4 + 1 = 1.5)
+            // cheaper than walking straight along the bottom row (4).
+            for (int x = 0; x < 5; x++)
+            {
+                grid.GetNode(
+                        new TileCoordinate(x, 1))
+                    .Cost = 0.1f;
+            }
+
+            AStarPathService<GridNode> service =
+                new AStarPathService<GridNode>(
+                    grid,
+                    new AStarPathfinder<GridNode>(),
+                    HeuristicType.Manhattan,
+                    new DefaultMovementRule<GridNode>(),
+                    new OccupancyMap());
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(4, 0));
+
+            Assert.IsTrue(
+                path.Success);
+
+            Assert.AreEqual(
+                1.5f,
+                path.Cost,
+                0.001f);
+        }
     }
 }

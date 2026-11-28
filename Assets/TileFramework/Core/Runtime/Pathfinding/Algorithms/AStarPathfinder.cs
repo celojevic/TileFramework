@@ -49,14 +49,20 @@ namespace TileFramework.Core.Pathfinding
 
             PathNode startNode = GetNode(nodes, request.Start);
 
+            float heuristicScale =
+                System.Math.Max(
+                    0f,
+                    request.HeuristicScale);
+
             startNode.G = 0f;
             startNode.H =
                 request.PathLinks != null
                     ? 0f
-                    : HeuristicResolver.Calculate(
-                        request.Heuristic,
-                        request.Start,
-                        request.Goal);
+                    : heuristicScale *
+                      HeuristicResolver.Calculate(
+                          request.Heuristic,
+                          request.Start,
+                          request.Goal);
 
             open.Enqueue(startNode, startNode.F);
 
@@ -127,10 +133,11 @@ namespace TileFramework.Core.Pathfinding
                     neighborNode.H =
                         request.PathLinks != null
                             ? 0f
-                            : HeuristicResolver.Calculate(
-                                request.Heuristic,
-                                neighbor.Coordinate,
-                                request.Goal);
+                            : heuristicScale *
+                              HeuristicResolver.Calculate(
+                                  request.Heuristic,
+                                  neighbor.Coordinate,
+                                  request.Goal);
 
 
                     if (open.Contains(neighborNode))

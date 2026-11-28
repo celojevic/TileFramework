@@ -5,7 +5,8 @@ using TileFramework.Core.Math;
 namespace TileFramework.Core.Grid
 {
     public sealed class SquareGrid : 
-        IGrid<GridNode>
+        IGrid<GridNode>,
+        ICostBounds
     {
         private static readonly TileCoordinate[] OrthogonalOffsets =
         {
@@ -33,6 +34,13 @@ namespace TileFramework.Core.Grid
         
         private readonly List<GridNode> _neighbors =
             new(8);
+
+        /// <summary>
+        /// Lowest cost ever assigned to a node of this grid. It only
+        /// moves down, so it stays a valid lower bound when costs are
+        /// raised again later.
+        /// </summary>
+        public float MinimumCost { get; private set; } = 1f;
 
         public GridBounds Bounds { get; }
         private readonly int _minX;
@@ -70,13 +78,23 @@ namespace TileFramework.Core.Grid
                     coordinate.Y - _minY;
 
                 _nodes[x, y] =
-                    new GridNode(coordinate);
+                    new GridNode(coordinate)
+                    {
+                        Owner = this
+                    };
             }
 
             _offsets =
                 _neighborMode == NeighborMode.EightWay
                     ? EightWayOffsets
                     : OrthogonalOffsets;
+        }
+
+        internal void NotifyCostChanged(
+            float cost)
+        {
+            if (cost < MinimumCost)
+                MinimumCost = cost;
         }
 
         public bool Contains(
