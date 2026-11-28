@@ -336,7 +336,15 @@ namespace TileFramework.Core.Tests.Grid
                 a.GetHashCode(),
                 b.GetHashCode());
         }
-        
-    }
 
+        [Test]
+        public void Default_IsOneByOne()
+        {
+            GridFootprint footprint = default;
+
+            Assert.AreEqual(1, footprint.Width);
+            Assert.AreEqual(1, footprint.Height);
+            Assert.IsTrue(footprint == GridFootprint.OneByOne);
+        }
+    }
 }

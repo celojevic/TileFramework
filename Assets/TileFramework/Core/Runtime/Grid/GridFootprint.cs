@@ -11,15 +11,21 @@
     /// </remarks>
     public readonly struct GridFootprint
     {
+        // default(GridFootprint) skips the constructor and leaves these
+        // at zero. Reading that as one-by-one keeps an unset footprint
+        // from occupying no tiles at all, which every check would pass.
+        private readonly int _width;
+        private readonly int _height;
+
         /// <summary>
         /// Gets the footprint width in tiles.
         /// </summary>
-        public int Width { get; }
+        public int Width => _width > 0 ? _width : 1;
 
         /// <summary>
         /// Gets the footprint height in tiles.
         /// </summary>
-        public int Height { get; }
+        public int Height => _height > 0 ? _height : 1;
 
 
         /// <summary>
@@ -47,8 +53,8 @@
                     nameof(height));
 
 
-            Width = width;
-            Height = height;
+            _width = width;
+            _height = height;
         }
 
 
