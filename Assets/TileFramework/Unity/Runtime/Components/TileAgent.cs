@@ -131,6 +131,13 @@ namespace TileFramework.Unity
         {
             EnsureInitialized();
 
+            if (_pathService == null)
+            {
+                throw new InvalidOperationException(
+                    "TileAgent was initialized without a path service. " +
+                    "Use Initialize(simulation, pathService) to enable MoveTo.");
+            }
+
             MovementSnapshot snapshot =
                 GetSnapshot();
 

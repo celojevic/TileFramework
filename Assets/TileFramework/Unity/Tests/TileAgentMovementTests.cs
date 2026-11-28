@@ -350,5 +350,21 @@ namespace TileFramework.Tests.Movement
                 agent.Progress,
                 0.001f);
         }
+
+        [Test]
+        public void MoveTo_WithoutPathService_ThrowsDescriptiveError()
+        {
+            TileAgent agent =
+                new TileAgent();
+
+            agent.Initialize(
+                new DefaultMovementSimulation(
+                    new TileMovementController(
+                        new InstantMovementDriver())));
+
+            Assert.Throws<System.InvalidOperationException>(
+                () => agent.MoveTo(
+                    new TileCoordinate(1, 0)));
+        }
     }
 }
