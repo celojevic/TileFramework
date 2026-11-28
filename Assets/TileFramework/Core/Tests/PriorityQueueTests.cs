@@ -227,5 +227,21 @@ namespace TileFramework.Core.Tests.Pathfinding
                 Id = id;
             }
         }
+
+        [Test]
+        public void Contains_ItemHeldByAnotherQueue_ReturnsFalse()
+        {
+            var other = new PriorityQueue<TestNode>();
+            var filler = new TestNode("filler");
+            var foreign = new TestNode("foreign");
+
+            _queue.Enqueue(filler, 1);
+            other.Enqueue(foreign, 1);
+
+            // Both sit at index 0 of their own queue.
+            Assert.IsFalse(_queue.Contains(foreign));
+            Assert.IsFalse(_queue.Remove(foreign));
+            Assert.IsTrue(_queue.Contains(filler));
+        }
     }
 }

@@ -9,8 +9,12 @@ namespace TileFramework.Core.Pathfinding
     public sealed class PriorityQueue<T>
         where T : IPriorityQueueNode
     {
+        // Each item carries its own heap position in QueueIndex, so no
+        // separate lookup table has to be kept in sync on every swap.
+        private static readonly EqualityComparer<T> Comparer =
+            EqualityComparer<T>.Default;
+
         private readonly List<HeapNode> _heap = new();
-        private readonly Dictionary<T, int> _indices = new();
 
         public int Count => _heap.Count;
 
@@ -21,26 +25,38 @@ namespace TileFramework.Core.Pathfinding
                 node.Item.QueueIndex = -1;
             }
             _heap.Clear();
-            _indices.Clear();
         }
 
         public bool Contains(T item)
         {
-            return _indices.ContainsKey(item);
+            return TryGetIndex(item, out _);
         }
 
         public void Enqueue(T item, float priority)
         {
-            if (_indices.ContainsKey(item))
+            if (Contains(item))
                 throw new InvalidOperationException("Item already exists in queue.");
 
             int index = _heap.Count;
 
             _heap.Add(new HeapNode(item, priority));
             item.QueueIndex = index;
-            _indices[item] = index;
 
             HeapifyUp(index);
+        }
+
+        /// <summary>
+        /// Reads the item's heap position from its QueueIndex. The slot
+        /// is checked against the item, so an index left over from
+        /// another queue, or never assigned, is not mistaken for a hit.
+        /// </summary>
+        private bool TryGetIndex(T item, out int index)
+        {
+            index = item.QueueIndex;
+
+            return index >= 0 &&
+                   index < _heap.Count &&
+                   Comparer.Equals(_heap[index].Item, item);
         }
 
         public T Peek()
@@ -65,7 +81,7 @@ namespace TileFramework.Core.Pathfinding
 
         public bool TryUpdatePriority(T item, float priority)
         {
-            if (!_indices.TryGetValue(item, out int index))
+            if (!TryGetIndex(item, out int index))
                 return false;
 
             float old = _heap[index].Priority;
@@ -82,12 +98,11 @@ namespace TileFramework.Core.Pathfinding
 
         public bool Remove(T item)
         {
-            if (!_indices.TryGetValue(item, out int index))
+            if (!TryGetIndex(item, out int index))
                 return false;
 
             int last = _heap.Count - 1;
             item.QueueIndex = -1;
-            _indices.Remove(item);
 
             if (index == last)
             {
@@ -98,7 +113,6 @@ namespace TileFramework.Core.Pathfinding
             HeapNode replacement = _heap[last];
 
             _heap[index] = replacement;
-            _indices[replacement.Item] = index;
             replacement.Item.QueueIndex = index;
             
             _heap.RemoveAt(last);
@@ -166,9 +180,6 @@ namespace TileFramework.Core.Pathfinding
         private void Swap(int a, int b)
         {
             (_heap[a], _heap[b]) = (_heap[b], _heap[a]);
-
-            _indices[_heap[a].Item] = a;
-            _indices[_heap[b].Item] = b;
 
             _heap[a].Item.QueueIndex = a;
             _heap[b].Item.QueueIndex = b;
