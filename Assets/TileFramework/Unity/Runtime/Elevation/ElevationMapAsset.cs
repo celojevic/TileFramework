@@ -20,6 +20,15 @@ namespace TileFramework.Unity.Mapping
         [SerializeField]
         private int[] _heights;
 
+        // Dimensions _heights is currently laid out for. They lag behind
+        // _width/_height while a resize is pending, which is what lets
+        // the resize keep every height on its own tile.
+        [SerializeField, HideInInspector]
+        private int _storedWidth;
+
+        [SerializeField, HideInInspector]
+        private int _storedHeight;
+
 
         public int Width =>
             _width;
@@ -67,6 +76,29 @@ namespace TileFramework.Unity.Mapping
         }
 
 
+        /// <summary>
+        /// Changes the map size, keeping the height of every tile that
+        /// exists in both the old and the new size.
+        /// </summary>
+        public void Resize(
+            int width,
+            int height)
+        {
+            if (width < 1)
+                throw new System.ArgumentOutOfRangeException(nameof(width));
+
+            if (height < 1)
+                throw new System.ArgumentOutOfRangeException(nameof(height));
+
+            EnsureHeightArray();
+
+            _width = width;
+            _height = height;
+
+            EnsureHeightArray();
+        }
+
+
         public IElevationMap CreateRuntime()
         {
             EnsureHeightArray();
@@ -83,24 +115,57 @@ namespace TileFramework.Unity.Mapping
             int requiredLength =
                 _width * _height;
 
-            if (_heights == null ||
-                _heights.Length != requiredLength)
+            // Assets saved before the layout was tracked: a matching
+            // length means the array already fits the current size.
+            if (_storedWidth <= 0 || _storedHeight <= 0)
             {
-                int[] resized =
-                    new int[requiredLength];
+                if (_heights != null &&
+                    _heights.Length == requiredLength)
+                {
+                    _storedWidth = _width;
+                    _storedHeight = _height;
+                    return;
+                }
+            }
 
-                if (_heights != null)
+            if (_heights != null &&
+                _heights.Length == requiredLength &&
+                _storedWidth == _width &&
+                _storedHeight == _height)
+            {
+                return;
+            }
+
+            int[] resized =
+                new int[requiredLength];
+
+            // Heights are stored row by row, so a width change shifts
+            // every row. Copy tile by tile instead of copying the array.
+            if (_heights != null &&
+                _storedWidth > 0 &&
+                _storedHeight > 0 &&
+                _heights.Length == _storedWidth * _storedHeight)
+            {
+                int copyWidth =
+                    System.Math.Min(_storedWidth, _width);
+
+                int copyHeight =
+                    System.Math.Min(_storedHeight, _height);
+
+                for (int y = 0; y < copyHeight; y++)
                 {
                     System.Array.Copy(
                         _heights,
+                        y * _storedWidth,
                         resized,
-                        System.Math.Min(
-                            _heights.Length,
-                            resized.Length));
+                        y * _width,
+                        copyWidth);
                 }
-
-                _heights = resized;
             }
+
+            _heights = resized;
+            _storedWidth = _width;
+            _storedHeight = _height;
         }
         
         

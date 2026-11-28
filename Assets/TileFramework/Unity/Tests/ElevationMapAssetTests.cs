@@ -407,6 +407,32 @@ namespace TileFramework.Unity.Tests
                 ElevationStep = 1f
             };
         }
-        
+
+        [Test]
+        public void Resize_ChangingWidth_KeepsHeightsOnTheirTiles()
+        {
+            ElevationMapAsset asset =
+                ScriptableObject.CreateInstance<ElevationMapAsset>();
+
+            asset.Resize(3, 3);
+
+            asset.SetHeight(2, 0, 5);
+            asset.SetHeight(0, 1, 7);
+            asset.SetHeight(1, 2, 9);
+
+            asset.Resize(4, 3);
+
+            Assert.AreEqual(5, asset.GetHeight(2, 0));
+            Assert.AreEqual(7, asset.GetHeight(0, 1));
+            Assert.AreEqual(9, asset.GetHeight(1, 2));
+            Assert.AreEqual(0, asset.GetHeight(3, 0));
+
+            asset.Resize(2, 2);
+
+            Assert.AreEqual(7, asset.GetHeight(0, 1));
+            Assert.AreEqual(0, asset.GetHeight(1, 1));
+
+            Object.DestroyImmediate(asset);
+        }
     }
 }
