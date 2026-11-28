@@ -481,5 +481,102 @@ namespace TileFramework.Tests.Movement
                 1,
                 controller.ActivePathIndex);
         }
+
+        [Test]
+        public void Move_MidStep_FinishesCurrentStepWithoutSnappingBack()
+        {
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(1f);
+
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = CreatePath()
+                });
+
+            controller.Tick(0.5f);
+
+            // Repath while halfway between (0,0) and (1,0).
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = new Path(
+                        new List<TileCoordinate>
+                        {
+                            new TileCoordinate(1, 0),
+                            new TileCoordinate(1, 1)
+                        },
+                        true,
+                        1)
+                });
+
+            Assert.AreEqual(
+                0.5f,
+                driver.Progress,
+                0.001f);
+
+            Assert.AreEqual(
+                new TileCoordinate(0, 0),
+                driver.FromTile);
+
+            Assert.AreEqual(
+                new TileCoordinate(1, 0),
+                driver.ToTile);
+
+            controller.Tick(0.5f);
+
+            Assert.AreEqual(
+                new TileCoordinate(1, 0),
+                driver.FromTile);
+
+            Assert.AreEqual(
+                new TileCoordinate(1, 1),
+                driver.ToTile);
+
+            controller.Tick(1f);
+
+            Assert.AreEqual(
+                MovementState.Completed,
+                controller.State);
+
+            Assert.AreEqual(
+                new TileCoordinate(1, 1),
+                driver.CurrentTile);
+        }
+
+
+        [Test]
+        public void Move_MidStep_PathFromTileBeingLeft_Throws()
+        {
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(1f);
+
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = CreatePath()
+                });
+
+            controller.Tick(0.5f);
+
+            Assert.Throws<System.InvalidOperationException>(
+                () => controller.Move(
+                    new MovementRequest
+                    {
+                        Path = CreatePath()
+                    }));
+        }
     }
 }

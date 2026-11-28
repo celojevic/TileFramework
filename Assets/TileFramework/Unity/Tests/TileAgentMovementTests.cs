@@ -286,6 +286,69 @@ namespace TileFramework.Tests.Movement
                 GridFootprint.TwoByTwo,
                 pathService.ReceivedFootprint);
         }
-        
+
+        [Test]
+        public void MoveTo_WhileBetweenTiles_PlansFromTileBeingEntered()
+        {
+            FakePathService pathService =
+                new FakePathService
+                {
+                    PathToReturn =
+                        new Path(
+                            new List<TileCoordinate>
+                            {
+                                new TileCoordinate(0, 0),
+                                new TileCoordinate(1, 0),
+                                new TileCoordinate(2, 0)
+                            },
+                            true,
+                            2)
+                };
+
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(1f);
+
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
+            TileAgent agent =
+                new TileAgent();
+
+            agent.Initialize(
+                new DefaultMovementSimulation(
+                    new TileMovementController(driver)),
+                pathService);
+
+            agent.MoveTo(
+                new TileCoordinate(2, 0));
+
+            agent.Tick(0.5f);
+
+            pathService.PathToReturn =
+                new Path(
+                    new List<TileCoordinate>
+                    {
+                        new TileCoordinate(1, 0),
+                        new TileCoordinate(1, 1)
+                    },
+                    true,
+                    1);
+
+            MovementResult result =
+                agent.MoveTo(
+                    new TileCoordinate(1, 1));
+
+            Assert.IsTrue(
+                result.Success);
+
+            Assert.AreEqual(
+                new TileCoordinate(1, 0),
+                pathService.ReceivedStart);
+
+            Assert.AreEqual(
+                0.5f,
+                agent.Progress,
+                0.001f);
+        }
     }
 }

@@ -73,27 +73,30 @@ namespace TileFramework.Core.Movement
             }
 
 
+            // A driver that is between two tiles finishes that step first,
+            // so a new path has to begin at the tile it is heading to.
+            bool midStep =
+                !_driver.HasArrived;
+
+            TileCoordinate origin =
+                midStep
+                    ? _driver.ToTile
+                    : _driver.CurrentTile;
+
+
             // Validate before touching any state, so a rejected request
             // leaves a move that is already in progress untouched.
-            if (_driver.CurrentTile != request.Path.Nodes[0])
+            if (origin != request.Path.Nodes[0])
             {
                 throw new InvalidOperationException(
-                    "Path does not begin at the driver's current tile.");
+                    midStep
+                        ? "Path does not begin at the tile the driver is moving to."
+                        : "Path does not begin at the driver's current tile.");
             }
 
 
             _path = request.Path;
             _pathIndex = 0;
-
-
-            // A new request from rest must not inherit progress left over
-            // from a previous path's final step.
-            if (_driver.HasArrived)
-            {
-                _driver.Initialize(
-                    _driver.CurrentTile);
-            }
-
 
             State = MovementState.Moving;
 
@@ -103,7 +106,18 @@ namespace TileFramework.Core.Movement
                 _driver.CurrentTile);
 
 
-            MoveNext();
+            // Mid-step, the step in flight carries the agent to the first
+            // node; Tick continues along the new path once it arrives.
+            // Restarting the step here would snap the agent backwards.
+            if (!midStep)
+            {
+                // A new request from rest must not inherit progress left
+                // over from a previous path's final step.
+                _driver.Initialize(
+                    _driver.CurrentTile);
+
+                MoveNext();
+            }
 
 
             return new MovementResult

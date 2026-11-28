@@ -133,9 +133,18 @@ namespace TileFramework.Unity
 
             MovementSnapshot snapshot =
                 GetSnapshot();
+
+            // Between two tiles the agent is committed to the tile it is
+            // heading to, so the new path starts there. Planning from the
+            // tile it is leaving would snap it backwards.
+            TileCoordinate start =
+                snapshot.Progress < 1f
+                    ? snapshot.ToTile
+                    : snapshot.CurrentTile;
+
             Path path =
                 _pathService.FindPath(
-                    snapshot.CurrentTile,
+                    start,
                     destination,
                     footprint);
 
