@@ -435,5 +435,51 @@ namespace TileFramework.Tests.Movement
                 0f,
                 driver.Progress);
         }
+
+        [Test]
+        public void Move_PathNotAtCurrentTile_ThrowsAndKeepsActivePath()
+        {
+            TileInterpolationDriver driver =
+                new TileInterpolationDriver(1f);
+
+            driver.Initialize(
+                new TileCoordinate(0, 0));
+
+            TileMovementController controller =
+                new TileMovementController(driver);
+
+            Path original =
+                CreatePath();
+
+            controller.Move(
+                new MovementRequest
+                {
+                    Path = original
+                });
+
+            Path elsewhere = new Path(
+                new List<TileCoordinate>
+                {
+                    new TileCoordinate(5, 5),
+                    new TileCoordinate(6, 5)
+                },
+                true,
+                1);
+
+            Assert.Throws<System.InvalidOperationException>(
+                () => controller.Move(
+                    new MovementRequest
+                    {
+                        Path = elsewhere
+                    }));
+
+            Assert.AreSame(
+                original,
+                controller.ActivePath);
+
+            Assert.AreEqual(
+                1,
+                controller.ActivePathIndex);
+        }
     }
 }

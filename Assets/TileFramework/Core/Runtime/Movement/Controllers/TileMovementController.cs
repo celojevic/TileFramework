@@ -73,15 +73,17 @@ namespace TileFramework.Core.Movement
             }
 
 
-            _path = request.Path;
-            _pathIndex = 0;
-
-
-            if (_driver.CurrentTile != _path.Nodes[0])
+            // Validate before touching any state, so a rejected request
+            // leaves a move that is already in progress untouched.
+            if (_driver.CurrentTile != request.Path.Nodes[0])
             {
                 throw new InvalidOperationException(
                     "Path does not begin at the driver's current tile.");
             }
+
+
+            _path = request.Path;
+            _pathIndex = 0;
 
 
             // A new request from rest must not inherit progress left over
