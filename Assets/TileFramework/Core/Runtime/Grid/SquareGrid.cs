@@ -32,9 +32,6 @@ namespace TileFramework.Core.Grid
         private readonly GridNode[,] _nodes;
         private readonly TileCoordinate[] _offsets;
         
-        private readonly List<GridNode> _neighbors =
-            new(8);
-
         /// <summary>
         /// Lowest cost ever assigned to a node of this grid. It only
         /// moves down, so it stays a valid lower bound when costs are
@@ -135,10 +132,29 @@ namespace TileFramework.Core.Grid
             return GetNeighbors(GetNode(coordinate));
         }
         
+        /// <remarks>
+        /// Returns a new list on every call. The grid used to hand out
+        /// one shared list, which a second call (a nested lookup, or a
+        /// search on another thread) silently overwrote.
+        /// </remarks>
         public IReadOnlyList<GridNode> GetNeighbors(
             IGridNode node)
         {
-            _neighbors.Clear();
+            List<GridNode> neighbors =
+                new List<GridNode>(_offsets.Length);
+
+            GetNeighbors(
+                node,
+                neighbors);
+
+            return neighbors;
+        }
+
+        public void GetNeighbors(
+            IGridNode node,
+            List<GridNode> results)
+        {
+            results.Clear();
 
             TileCoordinate coordinate =
                 node.Coordinate;
@@ -166,11 +182,9 @@ namespace TileFramework.Core.Grid
                     continue;
                 }
 
-                _neighbors.Add(
+                results.Add(
                     _nodes[x, y]);
             }
-
-            return _neighbors;
         }
 
         private GridNode GetInternal(

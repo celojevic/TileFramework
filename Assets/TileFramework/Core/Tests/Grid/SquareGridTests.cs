@@ -269,5 +269,25 @@ namespace TileFramework.Core.Tests.Grid
                 grid.GetNode(
                     new TileCoordinate(1, 1)).Coordinate);
         }
+
+        [Test]
+        public void GetNeighbors_SecondCall_DoesNotOverwriteFirstResult()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 5));
+
+            var first =
+                grid.GetNeighbors(
+                    new TileCoordinate(0, 0));
+
+            int firstCount = first.Count;
+
+            grid.GetNeighbors(
+                new TileCoordinate(2, 2));
+
+            Assert.AreEqual(2, firstCount);
+            Assert.AreEqual(2, first.Count);
+        }
     }
 }

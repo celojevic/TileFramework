@@ -16,6 +16,13 @@ namespace TileFramework.Core.Grid
         IReadOnlyList<TNode> GetNeighbors(IGridNode node);
         IReadOnlyList<GridNode> GetNeighbors(TileCoordinate coordinate);
 
+        /// <summary>
+        /// Writes the neighbors of <paramref name="node"/> into a list
+        /// owned by the caller, replacing its contents. Use this in hot
+        /// loops: it does not allocate.
+        /// </summary>
+        void GetNeighbors(IGridNode node, List<TNode> results);
+
         
         bool Contains(TileCoordinate coordinate);
     }

@@ -44,6 +44,7 @@ namespace TileFramework.Core.Pathfinding
                 }
             }
 
+            List<TNode> neighbors = new List<TNode>(8);
             PriorityQueue<PathNode> open = new PriorityQueue<PathNode>();
             Dictionary<TileCoordinate, PathNode> nodes = new Dictionary<TileCoordinate, PathNode>();
 
@@ -87,12 +88,14 @@ namespace TileFramework.Core.Pathfinding
 
                 TNode currentGridNode = grid.GetNode(current.Coordinate);
 
-                IReadOnlyList<TNode> neighbors = grid.GetNeighbors(currentGridNode);
-               
-                
-                foreach (TNode neighbor in neighbors)
+                grid.GetNeighbors(
+                    currentGridNode,
+                    neighbors);
+
+                for (int n = 0; n < neighbors.Count; n++)
                 {
-                    
+                    TNode neighbor = neighbors[n];
+
                     if (request.FootprintValidator != null &&
                         !request.FootprintValidator.CanMove(
                             grid,
