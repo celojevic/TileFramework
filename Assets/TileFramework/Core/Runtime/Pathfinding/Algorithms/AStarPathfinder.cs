@@ -92,10 +92,10 @@ namespace TileFramework.Core.Pathfinding
                     }
 
 
-                    if (!request.MovementRule.CanTraverse(
+                    if (!CanTraverse(
+                            request,
                             currentGridNode,
-                            neighbor,
-                            request.Occupancy))
+                            neighbor))
                     {
                         continue;
                     }
@@ -243,6 +243,55 @@ namespace TileFramework.Core.Pathfinding
             }
 
             return FailedPath();
+        }
+
+        /// <summary>
+        /// Applies the movement rule to every tile of the footprint, not
+        /// just the anchor, so rules such as elevation cannot be bypassed
+        /// by the part of a large agent that is not on the anchor tile.
+        /// </summary>
+        private static bool CanTraverse(
+            PathRequest<TNode> request,
+            TNode from,
+            TNode to)
+        {
+            GridFootprint footprint =
+                request.Footprint;
+
+            if (footprint.Width <= 1 &&
+                footprint.Height <= 1)
+            {
+                return request.MovementRule.CanTraverse(
+                    from,
+                    to,
+                    request.Occupancy);
+            }
+
+            for (int y = 0; y < footprint.Height; y++)
+            {
+                for (int x = 0; x < footprint.Width; x++)
+                {
+                    if (!request.Grid.TryGetNode(
+                            from.Coordinate.Offset(x, y),
+                            out TNode fromTile) ||
+                        !request.Grid.TryGetNode(
+                            to.Coordinate.Offset(x, y),
+                            out TNode toTile))
+                    {
+                        return false;
+                    }
+
+                    if (!request.MovementRule.CanTraverse(
+                            fromTile,
+                            toTile,
+                            request.Occupancy))
+                    {
+                        return false;
+                    }
+                }
+            }
+
+            return true;
         }
 
         private static PathNode GetNode(

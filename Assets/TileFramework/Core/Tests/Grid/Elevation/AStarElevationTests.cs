@@ -141,7 +141,37 @@ namespace TileFramework.Core.Tests.Pathfinding
             Assert.IsFalse(
                 path.Success);
         }
-        
-        
+
+        [Test]
+        public void TwoByTwo_CannotClimbCliffUnderNonAnchorTile()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(5, 2),
+                    NeighborMode.Orthogonal);
+
+            ElevationMap elevation =
+                new ElevationMap();
+
+            // The anchor row (y = 0) stays flat; the cliff only sits
+            // under the upper half of the footprint.
+            elevation.SetHeight(
+                new TileCoordinate(2, 1),
+                3);
+
+            AStarPathService<GridNode> service =
+                CreateService(
+                    grid,
+                    elevation);
+
+            Path path =
+                service.FindPath(
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(3, 0),
+                    GridFootprint.TwoByTwo);
+
+            Assert.IsFalse(
+                path.Success);
+        }
     }
 }
