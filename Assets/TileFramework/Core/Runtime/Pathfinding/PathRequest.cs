@@ -22,15 +22,29 @@ namespace TileFramework.Core.Pathfinding
         /// </summary>
         public float HeuristicScale { get; set; } = 1f;
 
-        public IMovementRule<TNode> MovementRule { get; set; } = new DefaultMovementRule<TNode>();
+        // The default rule and validator hold no state, so every request
+        // shares one instance instead of allocating its own.
+        private static readonly IMovementRule<TNode> DefaultRule =
+            new DefaultMovementRule<TNode>();
 
-        public IOccupancyMap Occupancy { get; set; } = new OccupancyMap();
+        private static readonly IFootprintValidator<TNode> DefaultValidator =
+            new GridFootprintValidator<TNode>();
+
+        public IMovementRule<TNode> MovementRule { get; set; } = DefaultRule;
+
+        /// <summary>
+        /// Occupied tiles to avoid. Null means nothing is occupied.
+        /// </summary>
+        public IOccupancyMap Occupancy { get; set; }
 
         public GridFootprint Footprint { get; set; } = GridFootprint.OneByOne;
 
-        public IFootprintValidator<TNode> FootprintValidator { get; set; } = new GridFootprintValidator<TNode>();
+        public IFootprintValidator<TNode> FootprintValidator { get; set; } = DefaultValidator;
         
-        public ITraversalMap TraversalMap { get; set; } = new TraversalMap();
+        /// <summary>
+        /// Blocked tile edges. Null means no edge is blocked.
+        /// </summary>
+        public ITraversalMap TraversalMap { get; set; }
         
         public IPathLinkMap PathLinks { get; set; }
     }

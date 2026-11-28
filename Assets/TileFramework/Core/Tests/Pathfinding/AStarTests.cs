@@ -1834,5 +1834,21 @@ namespace TileFramework.Core.Tests.Pathfinding
             Assert.AreEqual(new TileCoordinate(0, 0), reopened.Nodes[0]);
             Assert.AreEqual(new TileCoordinate(4, 4), reopened.Nodes[^1]);
         }
+
+        [Test]
+        public void FindPath_RequestWithOnlyGridAndEndpoints_UsesDefaults()
+        {
+            Path path =
+                new AStarPathfinder<GridNode>().FindPath(
+                    new PathRequest<GridNode>
+                    {
+                        Grid = new SquareGrid(new GridBounds(4, 4)),
+                        Start = new TileCoordinate(0, 0),
+                        Goal = new TileCoordinate(3, 0)
+                    });
+
+            Assert.IsTrue(path.Success);
+            Assert.AreEqual(4, path.Length);
+        }
     }
 }
