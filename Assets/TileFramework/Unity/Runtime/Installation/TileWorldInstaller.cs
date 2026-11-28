@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Serialization;
 
 using TileFramework.Core.Grid;
 using TileFramework.Core.Math;
@@ -16,16 +17,19 @@ namespace TileFramework.Unity
 
 
         [SerializeField]
-        private TileWorld world;
+        [FormerlySerializedAs("world")]
+        private TileWorld _world;
         
         [SerializeField]
         private ElevationMapAsset _elevationMap;
 
         [SerializeField]
-        private int width = 10;
+        [FormerlySerializedAs("width")]
+        private int _width = 10;
 
         [SerializeField]
-        private int height = 10;
+        [FormerlySerializedAs("height")]
+        private int _height = 10;
 
         [SerializeField] private TileClickMover _clickMover;
         [SerializeField] private Tile3DClickMover _clickMover3D;
@@ -38,7 +42,8 @@ namespace TileFramework.Unity
             NeighborMode.Orthogonal;
 
         [SerializeField]
-        private HeuristicType heuristic =
+        [FormerlySerializedAs("heuristic")]
+        private HeuristicType _heuristic =
             HeuristicType.Manhattan;
 
         [SerializeField]
@@ -59,8 +64,8 @@ namespace TileFramework.Unity
             SquareGrid grid =
                 new SquareGrid(
                     new GridBounds(
-                        width,
-                        height),
+                        _width,
+                        _height),
                     _neighborMode);
 
 
@@ -121,7 +126,7 @@ namespace TileFramework.Unity
                     elevation);
 
 
-            world.Initialize(
+            _world.Initialize(
                 grid,
                 pathService,
                 mapper,
@@ -132,9 +137,9 @@ namespace TileFramework.Unity
 
 
             if (_clickMover)
-                _clickMover.Initialize(world.Mapper);
+                _clickMover.Initialize(_world.Mapper);
             if (_clickMover3D)
-                _clickMover3D.Initialize(world.Mapper);
+                _clickMover3D.Initialize(_world.Mapper);
 
 
             Debug.Log(
@@ -152,7 +157,7 @@ namespace TileFramework.Unity
         private HeuristicType ResolveHeuristic()
         {
             if (_neighborMode == NeighborMode.EightWay &&
-                heuristic == HeuristicType.Manhattan)
+                _heuristic == HeuristicType.Manhattan)
             {
                 Debug.LogWarning(
                     "Manhattan heuristic is not admissible for eight-way movement; using Octile instead.",
@@ -161,7 +166,7 @@ namespace TileFramework.Unity
                 return HeuristicType.Octile;
             }
 
-            return heuristic;
+            return _heuristic;
         }
         
         

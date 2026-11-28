@@ -7,13 +7,13 @@ namespace TileFramework.Unity.Presentation
     public sealed class LinearMovementInterpolator :
         IMovementInterpolator
     {
-        private readonly IGridWorldMapper mapper;
+        private readonly IGridWorldMapper _mapper;
 
 
         public LinearMovementInterpolator(
             IGridWorldMapper mapper)
         {
-            this.mapper = mapper;
+            _mapper = mapper;
         }
 
 
@@ -21,12 +21,12 @@ namespace TileFramework.Unity.Presentation
             MovementSnapshot snapshot)
         {
             Vector3 from =
-                mapper.TileToWorld(
+                _mapper.TileToWorld(
                     snapshot.FromTile);
 
 
             Vector3 to =
-                mapper.TileToWorld(
+                _mapper.TileToWorld(
                     snapshot.ToTile);
 
 

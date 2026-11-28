@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Serialization;
 using TileFramework.Core.Math;
 
 namespace TileFramework.Unity
@@ -7,12 +8,13 @@ namespace TileFramework.Unity
         MonoBehaviour
     {
         [SerializeField]
-        private Vector2Int tile;
+        [FormerlySerializedAs("tile")]
+        private Vector2Int _tile;
 
 
         public TileCoordinate Coordinate =>
             new TileCoordinate(
-                tile.x,
-                tile.y);
+                _tile.x,
+                _tile.y);
     }
 }

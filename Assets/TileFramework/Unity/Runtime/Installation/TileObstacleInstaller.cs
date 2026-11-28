@@ -1,4 +1,5 @@
 ﻿using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace TileFramework.Unity.Installation
 {
@@ -6,7 +7,8 @@ namespace TileFramework.Unity.Installation
         MonoBehaviour
     {
         [SerializeField]
-        private TileWorld world;
+        [FormerlySerializedAs("world")]
+        private TileWorld _world;
 
         private bool _occupied;
 
@@ -17,7 +19,7 @@ namespace TileFramework.Unity.Installation
                 GetComponent<TileObstacle>();
 
 
-            if (world == null)
+            if (_world == null)
             {
                 Debug.LogError(
                     "TileObstacleInstaller requires TileWorld.",
@@ -27,7 +29,7 @@ namespace TileFramework.Unity.Installation
             }
 
 
-            if (world.Occupancy == null)
+            if (_world.Occupancy == null)
             {
                 Debug.LogError(
                     "TileObstacleInstaller requires an initialized TileWorld.",
@@ -39,7 +41,7 @@ namespace TileFramework.Unity.Installation
 
             // Only vacate on destroy if this obstacle actually claimed the tile.
             _occupied =
-                world.Occupancy.TryOccupy(
+                _world.Occupancy.TryOccupy(
                     obstacle.Coordinate);
             
             
@@ -50,8 +52,8 @@ namespace TileFramework.Unity.Installation
         private void OnDestroy()
         {
             if (!_occupied ||
-                world == null ||
-                world.Occupancy == null)
+                _world == null ||
+                _world.Occupancy == null)
             {
                 return;
             }
@@ -61,7 +63,7 @@ namespace TileFramework.Unity.Installation
                 GetComponent<TileObstacle>();
 
 
-            world.Occupancy.Vacate(
+            _world.Occupancy.Vacate(
                 obstacle.Coordinate);
         }
     }
