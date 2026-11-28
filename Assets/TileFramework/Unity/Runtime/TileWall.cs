@@ -33,6 +33,11 @@ namespace TileFramework.Unity
 
         private ITraversalMap _registeredTraversal;
 
+        // The edge that was actually blocked, so it is the one unblocked
+        // even if the endpoints are edited while the wall is registered.
+        private TileCoordinate _registeredFrom;
+        private TileCoordinate _registeredTo;
+
 
         private TileCoordinate From =>
             new TileCoordinate(
@@ -87,16 +92,47 @@ namespace TileFramework.Unity
                 return;
             }
 
-            if (_registeredTraversal == _world.Traversal)
+            if (_registeredTraversal == _world.Traversal &&
+                _registeredFrom == From &&
+                _registeredTo == To)
+            {
                 return;
+            }
 
             Unregister();
+
+            if (!HasValidEndpoints())
+            {
+                Debug.LogWarning(
+                    "TileWall endpoints must be two different, adjacent tiles; the wall is ignored.",
+                    this);
+
+                return;
+            }
 
             _world.Traversal.Block(
                 From,
                 To);
 
             _registeredTraversal = _world.Traversal;
+            _registeredFrom = From;
+            _registeredTo = To;
+        }
+
+
+        private bool HasValidEndpoints()
+        {
+            int dx =
+                Mathf.Abs(
+                    _to.x - _from.x);
+
+            int dy =
+                Mathf.Abs(
+                    _to.y - _from.y);
+
+            return dx <= 1 &&
+                   dy <= 1 &&
+                   (dx != 0 || dy != 0);
         }
 
 
@@ -107,8 +143,8 @@ namespace TileFramework.Unity
                 return;
 
             _registeredTraversal.Unblock(
-                From,
-                To);
+                _registeredFrom,
+                _registeredTo);
 
             _registeredTraversal = null;
         }
@@ -119,21 +155,23 @@ namespace TileFramework.Unity
             if (_world == null)
                 return;
 
-            if (From == To)
+            // Apply inspector edits (the Blocked toggle, moved endpoints)
+            // to a wall that is already live.
+            if (Application.isPlaying &&
+                isActiveAndEnabled)
+            {
+                if (_blocked)
+                    Register();
+                else
+                    Unregister();
+
                 return;
+            }
 
-            int dx =
-                Mathf.Abs(
-                    _to.x - _from.x);
-
-            int dy =
-                Mathf.Abs(
-                    _to.y - _from.y);
-
-            if (dx > 1 || dy > 1)
+            if (!HasValidEndpoints())
             {
                 Debug.LogWarning(
-                    "TileWall endpoints must be adjacent.",
+                    "TileWall endpoints must be two different, adjacent tiles.",
                     this);
             }
         }
