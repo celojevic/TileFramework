@@ -47,5 +47,11 @@ namespace TileFramework.Core.Pathfinding
         public ITraversalMap TraversalMap { get; set; }
         
         public IPathLinkMap PathLinks { get; set; }
+
+        /// <summary>
+        /// Search limits. Null means an unlimited search with no partial
+        /// path.
+        /// </summary>
+        public PathOptions Options { get; set; }
     }
 }

@@ -1850,5 +1850,100 @@ namespace TileFramework.Core.Tests.Pathfinding
             Assert.IsTrue(path.Success);
             Assert.AreEqual(4, path.Length);
         }
+
+        private static SquareGrid CreateWalledOffGoalGrid()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(10, 10));
+
+            // Column x = 7 is solid, so nothing right of it is reachable.
+            for (int y = 0; y < 10; y++)
+            {
+                grid.GetNode(new TileCoordinate(7, y)).Walkable = false;
+            }
+
+            return grid;
+        }
+
+
+        [Test]
+        public void FindPath_MaxIterations_StopsSearchEarly()
+        {
+            SquareGrid grid =
+                new SquareGrid(
+                    new GridBounds(20, 20));
+
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    grid,
+                    new TileCoordinate(0, 0),
+                    new TileCoordinate(19, 19));
+
+            request.Options =
+                new PathOptions
+                {
+                    MaxIterations = 5
+                };
+
+            Path capped =
+                new AStarPathfinder<GridNode>().FindPath(request);
+
+            request.Options =
+                new PathOptions
+                {
+                    MaxIterations = 10000
+                };
+
+            Path uncapped =
+                new AStarPathfinder<GridNode>().FindPath(request);
+
+            Assert.IsFalse(capped.Success);
+            Assert.IsTrue(uncapped.Success);
+            Assert.IsFalse(uncapped.IsPartial);
+        }
+
+
+        [Test]
+        public void FindPath_UnreachableGoal_WithoutPartialPath_Fails()
+        {
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    CreateWalledOffGoalGrid(),
+                    new TileCoordinate(0, 5),
+                    new TileCoordinate(9, 5));
+
+            Path path =
+                new AStarPathfinder<GridNode>().FindPath(request);
+
+            Assert.IsFalse(path.Success);
+            Assert.IsFalse(path.IsPartial);
+        }
+
+
+        [Test]
+        public void FindPath_UnreachableGoal_WithPartialPath_EndsAtNearestTile()
+        {
+            PathRequest<GridNode> request =
+                CreateRequest(
+                    CreateWalledOffGoalGrid(),
+                    new TileCoordinate(0, 5),
+                    new TileCoordinate(9, 5));
+
+            request.Options =
+                new PathOptions
+                {
+                    AllowPartialPath = true
+                };
+
+            Path path =
+                new AStarPathfinder<GridNode>().FindPath(request);
+
+            Assert.IsTrue(path.Success);
+            Assert.IsTrue(path.IsPartial);
+            Assert.AreEqual(new TileCoordinate(0, 5), path.Start);
+            Assert.AreEqual(new TileCoordinate(6, 5), path.End);
+            Assert.AreEqual(6f, path.Cost, 0.0001f);
+        }
     }
 }

@@ -41,6 +41,14 @@ namespace TileFramework.Unity
         private HeuristicType heuristic =
             HeuristicType.Manhattan;
 
+        [SerializeField]
+        [Tooltip("Most tiles a single path search may examine before giving up. -1 means no limit. A limit keeps clicks on unreachable tiles cheap on large maps.")]
+        private int _maxSearchIterations = -1;
+
+        [SerializeField]
+        [Tooltip("When the destination cannot be reached, walk to the reachable tile nearest to it instead of not moving.")]
+        private bool _allowPartialPaths;
+
 
         private void Awake()
         {
@@ -97,7 +105,14 @@ namespace TileFramework.Unity
                     occupancy,
                     new GridFootprintValidator<GridNode>(),
                     traversal,
-                    pathLinks);
+                    pathLinks)
+                {
+                    Options = new PathOptions
+                    {
+                        MaxIterations = _maxSearchIterations,
+                        AllowPartialPath = _allowPartialPaths
+                    }
+                };
 
 
             SquareGridWorldMapper mapper =

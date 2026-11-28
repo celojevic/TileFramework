@@ -26,6 +26,11 @@ namespace TileFramework.Core.Pathfinding
         private readonly GridFootprintGoalResolver<TNode> _goalResolver;
         private readonly ITraversalMap _traversalMap;
         private readonly IPathLinkMap _pathLinks;
+
+        /// <summary>
+        /// Search limits applied to every request. Null means unlimited.
+        /// </summary>
+        public PathOptions Options { get; set; }
         
         public AStarPathService(
             IGrid<TNode> grid,
@@ -169,7 +174,8 @@ namespace TileFramework.Core.Pathfinding
                     Footprint = footprint,
                     FootprintValidator = _footprintValidator,
                     TraversalMap = _traversalMap,
-                    PathLinks = _pathLinks
+                    PathLinks = _pathLinks,
+                    Options = Options
                 };
 
             return _pathfinder.FindPath(

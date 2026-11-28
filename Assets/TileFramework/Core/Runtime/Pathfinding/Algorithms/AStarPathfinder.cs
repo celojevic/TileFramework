@@ -114,13 +114,48 @@ namespace TileFramework.Core.Pathfinding
 
             open.Enqueue(startNode, startNode.F);
 
+            int maxIterations =
+                request.Options?.MaxIterations ?? -1;
+
+            bool allowPartial =
+                request.Options?.AllowPartialPath ?? false;
+
+            int iterations = 0;
+
+            // Expanded node nearest the goal, for a partial path.
+            PathNode nearest = null;
+            float nearestDistance = float.PositiveInfinity;
+
             while (open.Count > 0)
             {
                 PathNode current = open.Dequeue();
 
                 if (current.Coordinate == goal)
                 {
-                    return BuildPath(current);
+                    return BuildPath(current, false);
+                }
+
+                if (maxIterations >= 0 &&
+                    iterations >= maxIterations)
+                {
+                    break;
+                }
+
+                iterations++;
+
+                if (allowPartial)
+                {
+                    float distance =
+                        HeuristicResolver.Calculate(
+                            request.Heuristic,
+                            current.Coordinate,
+                            goal);
+
+                    if (distance < nearestDistance)
+                    {
+                        nearestDistance = distance;
+                        nearest = current;
+                    }
                 }
 
                 current.Closed = true;
@@ -289,7 +324,12 @@ namespace TileFramework.Core.Pathfinding
                         }
                     }
                 }
-                
+            }
+
+            if (nearest != null &&
+                nearest != startNode)
+            {
+                return BuildPath(nearest, true);
             }
 
             return FailedPath();
@@ -551,7 +591,9 @@ namespace TileFramework.Core.Pathfinding
             return node;
         }
 
-        private static Path BuildPath(PathNode endNode)
+        private static Path BuildPath(
+            PathNode endNode,
+            bool isPartial)
         {
             List<TileCoordinate> result = new List<TileCoordinate>();
 
@@ -568,7 +610,8 @@ namespace TileFramework.Core.Pathfinding
             return new Path(
                 result,
                 true,
-                endNode.G);
+                endNode.G,
+                isPartial);
         }
 
         private static Path FailedPath()
